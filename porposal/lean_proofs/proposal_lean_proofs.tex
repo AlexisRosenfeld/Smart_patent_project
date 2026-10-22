@@ -1,0 +1,136 @@
+\documentclass[twoside,a4paper]{article}
+\usepackage[notheorems]{beamerarticle}
+\usepackage{listings}
+\usepackage{color}
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{psfrag}
+\usepackage{comment}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{xr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\setlist[itemize]{
+  itemsep=8pt,
+  topsep=4pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+\setlist[enumerate]{
+  itemsep=8pt,
+  topsep=4pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+% \setbeamertemplate{enumerate item}{(\alph{enumi})}
+% \setbeamertemplate{enumerate subitem}{(\roman{enumii})}
+\definecolor{dkgreen}{rgb}{0,0.5,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{ %
+  language=Octave,
+  basicstyle=\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=2,
+  numbersep=5pt,
+  backgroundcolor=\color{white},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=single,
+  rulecolor=\color{black},
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  title=\lstname,
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  escapeinside={\%*}{*},
+  morekeywords={*,...},
+  deletekeywords={...}
+}
+
+\pagestyle{myheadings}
+\markboth{Project Proposal}{Modeling and Scaling of Generative AI}
+
+% \newcommand\sinc{\mathop{\rm sinc}}
+\def\solution {1}
+
+\begin{document}
+\title{Project Proposal: \\ Generating Lean Proofs with LLMs}
+\author{
+Alexis Rosenfeld \\ \texttt{\href{mailto:alexis.rosenfeld@unine.ch}{alexis.rosenfeld@unine.ch}} \and
+Boris Verdecia Echarte\\ \texttt{\href{mailto:boris.verdecia@unine.ch}{boris.verdecia@unine.ch}}\and
+Loris Moro Palma \\ \texttt{\href{mailto:loris.moro@unine.ch}{loris.moro@unine.ch}}
+}
+\maketitle
+
+\section{Introduction}
+% TODO: Rewrite the notes below in your own words.
+\begin{itemize}
+    \item LLMs can generate mathematical proofs, but the result can contain mistakes.
+    \item Lean: formal proof assistant; automatically checks whether a proof is valid for a given formal theorem.
+    \item Inspiration: AlphaProof (Google DeepMind, 2024) \cite{alphaproof}.
+    \item Goal: investigate whether Lean feedback can improve the proof-generation ability of a small LLM.
+\end{itemize}
+
+\section{Proposed Approach}
+\begin{itemize}
+    \item Input: a mathematical statement already written as a Lean theorem.
+    \item LLM generates a candidate Lean proof.
+    \item Run Lean: proof accepted or rejected; collect errors when rejected.
+    \item Optional: use error messages to generate another candidate proof.
+    \item Output: a verified proof, or report that no proof was found within the allowed attempts.
+\end{itemize}
+% TODO: Possibly extend to natural-language questions later. This would also require checking that the translation into Lean matches the original question.
+
+\section{Experiments}
+\begin{enumerate}
+    \item \textbf{Baseline:} pretrained model, no additional training, single proof attempt.
+    \item \textbf{Supervised fine-tuning (SFT):} train on existing valid Lean theorem--proof pairs.
+    \item \textbf{Lean feedback:} let the model revise invalid proofs using Lean errors (no weight updates).
+    \item \textbf{Optional:} reinforcement learning from verifiable rewards (RLVR), or fine-tuning on newly verified proofs, if time and GPU resources allow.
+\end{enumerate}
+% TODO: Choose one model, one dataset, and an achievable compute budget.
+% NOTE: Retrying after an error is not by itself reinforcement learning.
+
+\section{Evaluation}
+\begin{itemize}
+    \item Main metric: percentage of theorems proved and accepted by Lean (Pass@1, Pass@k).
+    \item Other metrics: number of verification attempts, generation time, training/inference cost.
+    \item Compare methods on the same held-out theorems with the same attempt budget.
+    \item Verification rule: keep theorem statements fixed; reject proofs using placeholders such as \texttt{sorry} or unauthorized axioms.
+\end{itemize}
+
+\section{Dataset and Challenges}
+\begin{itemize}
+    \item Possible sources: Lean/Mathlib theorem--proof pairs, or an existing formal benchmark such as miniF2F.
+    \item Begin with simple theorems; avoid promising IMO-level problems.
+    \item Challenges: Lean syntax, compatible library versions, reliable verification, limited GPU access.
+\end{itemize}
+% TODO: Add exact dataset, model size, and team timeline once decided.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem[Lean]{lean}
+The Lean Theorem Prover.
+\newblock \url{https://leanprover.github.io/}.
+
+\bibitem[DeepMind]{alphaproof}
+Google DeepMind.
+\newblock AI solves IMO problems at silver medal level (2024).
+\newblock \url{https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/}.
+\end{thebibliography}
+
+% \clearpage
+% \appendix
+% \section{Model Architecture}
+% TODO: Write exact experiment hyperparameters, e.g. learning rate, LoRA settings, number of attempts.
+\end{document}
