@@ -1,0 +1,166 @@
+               Application of Reinforcement Learning: Use Case for an Intelligent
+                                                  Ergonomic Keyboard
+                                                         Alexis Rosenfeld
+                                                                     Figure 2: Illustration of the ergonomic keyboard
+                                                                     concept prototypes
+            Figure 1: Illustration of the ergonomic keyboard
+            concept (here in a one-hand usage)
+            Abstract
+            This project of the course RL aim the test the RL
+            framework as human-computer interaction in the
+            context of an intelligent keyboard on a tablet de-
+            vice that makes possible a high-level of personali-
+            sation in terms of key position given the ability to
+            create an inclusive keyboard for handicapped peo-
+            ple. I make a proof-of-concept of the RL frame-
+            work by providing a utility function and some ac-
+            tion that manage to encode ergonomic features
+            allowing an algorithm to optimise a layout and
+            opened doors to further research.
+            1    Introduction                                        Figure 3: Dataset send by the appllication avail-
+                                                                     able in our ML environemnt
+                        1
+            ErgonomIA is a startup in the Microcity hub of
+            Neuchˆatel.
+            2    Problematic
+              • Is it possible to benchmark user state in order
+                 to give an ergonomic score ?
+              • Is it possible to define action that would lead
+                 to a user’s state optimisation ?                      • Will RL be useful in the context of my set-
+               1https://ergonomia.tech                                    tings ?
+                                                                  1
+                             Aspect                                  Human-Sensitive Controller                        Amani & Akhavian
+                             RLmethod                                Q-Learning + DQN                                  Tabular Q-Learning
+                             Ergonomic framework                     RULA                                              REBA
+                                                       Table 1: Comparison of ergonomic RL methodologies.
+                      Column          Type              Example                       Description                           Usage                            Goal
+                         id          Integer                1                   Unique event identifier            Track each typing event        Reference each observation
+                        key            Text                A                          Pressed key                Compute error rate per key         Identify difÏcult letters
+                    timestamp        Integer         1778567232163              Time of key press (ms)           Measure temporal sequence         Compute typing latency
+                      latency        Integer               267            Delay before current key press (ms)       Typing speed analysis        Estimate ergonomic efÏciency
+                   layout name         Text              default                 Keyboard layout used                  Compare layouts           Evaluate layout performance
+                       error         Integer              0 / 1                Typing mistake indicator            Compute error frequency         Detect problematic keys
+                     created at    Timestamp      2026-05-12T06:27:27            Event recording time               Chronological tracking          Session reconstruction
+                             Table 2: Structure of the keyboard event table used to collect typing interaction data.
+                 Figure 4: Layout that result from our random pol-                                   Figure 5: Result of the layout using the second
+                 icy with the naiv utility functino                                                  utility fuction
+                 3       UseofRLinthecontextofer-
+                         gonomy
+                 4       Integrating the Application
+                         With the RL Model
+                 4.1       Create a user backend to generate
+                           data
+                 4.2       Map to RL model                                                           Figure 6: Tweeking the ”switch” action to im-
+                 4.3       Keep track to user behaviour                                              prove its usage by the algorithm
+                 5       Design of RL model for er-
+                         gonomic layout
+                 5.1       Naiv cost fucntion
+                                         C=Xd(k,f(k))                                                                        q                     2                       2
+                                                                                                          d(k,f(k)) =            (x −x            ) +(y −y               )
+                                                                                                                                    k       f(k)            k       f(k)
+                                                k∈K
+                                          q                    2                       2
+                      d(k,f(k)) =            (x −x            ) +(y −y               )
+                                                 k       f(k)           k       f(k)
+                 5.2       Cost functinon with ergonomic fea-                                                           u =          fr´equence(k)
+                           tures                                                                                          k     fr´equence moyenne
+                         C=Xd(k,f(k))×e                           ×n          ×uk
+                                                            f(k)        f(k)
+                                 k∈K
+                                                                                                2
+                 Figure 7: Comparaison of the switch action usage                                    Figure 8: Benchmarking using the complex-utility
+                 accros the three environment settings                                               fucntion of the three settings
+                              Model                Learning utility     Benchmark utility
+                              Naive               Euclidean distance     Ergonomic utility
+                            Ergonomic              Ergonomic utility     Ergonomic utility
+                   Ergonomic + richer action       Ergonomic utility     Ergonomic utility
+                 Table 3: Comparison of the learning objective and
+                 the common benchmarking utility used to evalu-
+                 ate the different optimization settings.
+                 5.3       Tweak the ’switch’ action
+                 5.4       Benchmarking
+                                                                                                     Figure 9: Layout computed by Q-learnig algo-
+                 6       Challenge RL framework                                                      rithm
+                 6.1       Results
+                 7       Appendix - Tables                                                        1 for episode in range(EPISODES):
+                                                                                                  2
+                                                                                                  3         state = make_state(keys)
+                 8       Appendix - Python Code                                                   4
+                                                                                                  5        if random.random() < epsilon:
+                                                                                                  6               action_index = random.randrange(len(
+              1 def move_key(keys, key):                                                                                 actions))
+              2         new_keys = {k: v.copy() for k, v in keys.                                 7         else:
+                              items()}                                                            8               q_values = [
+              3                                                                                   9                      q_table[(state, idx)]
+              4         direction, dx, dy = random.choice([                                      10                      for idx in range(len(actions))
+              5               ("RIGHT", STEP, 0),                                                11               ]
+              6               ("LEFT", -STEP, 0),                                                12               action_index = np.argmax(q_values)
+              7               ("UP", 0, STEP),                                                   13
+              8               ("DOWN", 0, -STEP),                                                14         action = actions[action_index]
+              9         ])                                                                       15
+             10                                                                                  16         new_keys, reward, accepted = apply_action(
+             11         old_x = new_keys[key]["x"]                                               17               keys,
+             12         old_y = new_keys[key]["y"]                                               18               action,
+             13                                                                                  19               fingers
+             14         new_keys[key]["x"] += dx                                                 20        )
+             15         new_keys[key]["y"] += dy                                                 21
+             16                                                                                  22         next_state = make_state(new_keys)
+             17         return new_keys                                                          23
+                                                                                                 24         current_q = q_table[(state, action_index)]
+                                      Listing 1: move action                                     25
+                                                                                                 26         next_best_q = max(
+                                                                                                 27               q_table[(next_state, idx)]
+              1 def total_cost(keys, fingers):                                                   28               for idx in range(len(actions))
+              2         cost = 0.0                                                               29        )
+              3                                                                                  30
+              4         for key, data in keys.items():                                           31         target = reward + GAMMA * next_best_q
+              5               finger_id = data["finger_id"]                                      32
+              6               finger = fingers[finger_id]                                        33         q_table[(state, action_index)] = (
+              7               distance_cost = dist(data, finger)                                 34               current_q + ALPHA * (target -
+              8               cost += distance_cost                                                                      current_q)
+              9                                                                                  35        )
+             10         return cost                                                              36
+                                                                                                 37        if accepted:
+                                       Listing 2: naiv utility                                   38               keys = new_keys
+                                                                                                3
+                  Figure 10: Comparaison of the Q-learning derived
+                  policy compared to the totally random one
+                  Figure 11: Comparaison of the Q-learning derived
+                  policy using the complex utility function
+                                                                                                           Finger                     Ergonomic coefÏcient
+                                                                                                              1         Thumb                   0.5               Two times easier
+                                                                                                              2                                 1.0
+                                  Listing 3: Q-learning routine                                               3                                 1.5
+                                                                                                              4                                 2.0              Two times harder
+                                                                                                              5       Little finger             3.0
+                  References                                                                                     Table 4: Finger ergonomic coefÏcients
+                  [Martins et al.(2025)] V.                  Martins          et     al.,     A
+                       Human-Sensitive Controller: Adapting to Hu-
+                       man Ergonomics and Physical Constraints
+                       via Reinforcement Learning, arXiv preprint
+                       arXiv:2504.10102, 2025.
+                  [Amani and Akhavian(2024)] M. Amani and R.
+                       Akhavian, Intelligent ergonomic optimization
+                       in bimanual worker-robot interaction: A Rein-
+                       forcement Learning approach, Automation in
+                       Construction, vol. 168, 2024.
+                  [1] Wikipedia                  contributors,                   Fr´equence
+                       d’apparition           des lettres,           Wikipedia,           The
+                       Free Encyclopedia.
+                                                                                                    4
+            Letter    Frequency    Usage coefÏcient uk    Letter   Frequency    Usage coefÏcient uk
+               A        7.636             1.986             N        7.095             1.845
+               B        0.901             0.234             O        5.796             1.507
+               C        3.260             0.848             P        2.521             0.656
+               D        3.669             0.954             Q        1.362             0.354
+               E       14.715             3.827             R        6.693             1.740
+               F        1.066             0.277             S        7.948             2.067
+              G         0.866             0.225             T        7.244             1.884
+               H        0.737             0.192             U        6.311             1.641
+               I        7.529             1.958             V        1.838             0.478
+               J        0.613             0.159            W         0.049             0.013
+               K        0.074             0.019             X        0.427             0.111
+               L        5.456             1.419             Y        0.128             0.033
+              M         2.968             0.772             Z        0.326             0.085
+                             Table 5: Letter frequency coefÏcients used in the simulation
+                                                        5
