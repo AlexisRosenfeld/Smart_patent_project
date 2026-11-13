@@ -1,0 +1,231 @@
+
+
+%We see this course as an opportunity to build a concrete applicaiotn for the region , 
+
+
+\documentclass[a4paper,11pt]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{geometry}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+
+%partie pour mettre en page ma requête epo 
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+
+\lstset{
+    language=bash,
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=5pt,
+    frame=single,
+    showstringspaces=false,
+    tabsize=4,
+    breaklines=true,
+    captionpos=b
+}
+
+%poour la parite présentaiotn du xml
+
+
+\lstdefinelanguage{XML}{
+    morestring=[b]",
+    morecomment=[s]{<!--}{-->},
+    morekeywords={
+        ops:world-patent-data,
+        ops:biblio-search,
+        ops:query,
+        ops:range,
+        ops:search-result,
+        ops:publication-reference,
+        document-id,
+        country,
+        doc-number,
+        kind
+    },
+    sensitive=true
+}
+
+
+
+\geometry{margin=1in}
+
+% Title
+\title{Empowering Neuchâtel's Watchmaking Innovators with RAG-Based Patent Search}
+% Authors
+\author{
+Alexis Rosenfeld \\ \texttt{\href{mailto:alexis.rosenfeld@unine.ch}{alexis.rosenfeld@unine.ch}} \and
+Boris Verdecia Echarte\\ \texttt{\href{mailto:boris.verdecia@unine.ch}{boris.verdecia@unine.ch}}\and
+Loris Moro Palma \\ \texttt{\href{mailto:loris.moro@unine.ch}{loris.moro@unine.ch}}
+}
+
+\date{\today}
+
+\begin{document}
+% Espacement entre les paragraphes
+\setlength{\parskip}{0.8em}
+
+% Supprimer l'indentation au début des paragraphes
+\setlength{\parindent}{0pt}
+
+\maketitle
+
+% Abstract
+\begin{abstract}
+
+\end{abstract}
+
+
+% ==================================================
+\section{Motivation of our genAI project}
+% ==================================================
+
+Embeddings are a new way of knowledge representation. Former semantic search systems, like the first web browsers, were based on labels and, at most, words present in documents. Thanks to GenAI, the paradigm is offering a lot more flexibility through neural networks and latent space. \cite{zhang2026rag}
+
+In the Swiss legal domain, jurists try to use these systems to improve the reliability and efficiency of their decisions. For example, in the subdomain of intellectual property, jurists are confronted with the exercise of prior art evaluation to address the viability of specific claims (some people submit new patent ideas, and the intellectual property institute needs to check whether they overlap with existing claims).
+
+One of the legacy tools used to conduct this research \cite{ipi2026} is index-based search. Our goal is to see how embeddings, for example in the context of RAG, could enhance this search thanks to patent-specific fine-tuned neural networks.
+
+A global patent dataset is not tractable. We use our divide-and-conquer philosophy to provide a context-specific solution. Indeed, as we are in a watchmaking region, we will try to build a solution for watchmaking innovators. A lot of innovation takes place in this region. Furthermore, prizes for innovative solutions are frequently awarded to inventions developed in symbiosis with the regional ecosystem \cite{bcn2026}.
+
+This applied project could have real benefits for local actors in the watchmaking sector as well as giving us the possiblity to be relevant for thoses innovation challges.
+% ==================================================
+
+
+% ==================================================
+\section{Collection of domain-specific patent for LLM fine-tuning }
+see Apendix
+% ==================================================
+
+==========================
+
+
+% ==================================================
+% Bibliography
+% ==================================================
+
+
+\begin{thebibliography}{9}
+
+\bibitem{trappey2021intelligent}
+A. Trappey, C. V. Trappey, and A. Hsieh,
+\textit{An Intelligent Patent Recommender Adopting Machine
+Learning Approach for Natural Language Processing:
+A Case Study for Smart Machinery Technology Mining},
+Technological Forecasting and Social Change,
+vol. 164, 120511, 2021.
+\url{https://doi.org/10.1016/j.techfore.2020.120511}
+
+\bibitem{li2025bertgat}
+M. Li, Z. Wang, Z. Yan, X. Liang, and J. Liu,
+\textit{Promoting Knowledge Recommendation in Innovative
+Engineering Design: A BERT-GAT-Based Patent
+Representation Learning Approach},
+Journal of Engineering Design,
+vol. 36, no. 7--9, pp. 1425--1450, 2025.
+\url{https://doi.org/10.1080/09544828.2024.2339713}
+
+\bibitem{zhang2026rag}
+J. Zhang, S. Lei, Z. Yang, B. Liu, Z. Wang,
+X. Weng, G. Amaratunga, Y. Lin, and H. Wang,
+\textit{Self-Knowledge Retrieval Augmented Generation
+Framework for Patent Matching},
+arXiv preprint arXiv:2608.11030, 2026.
+\url{https://arxiv.org/abs/2608.11030}
+
+\bibitem{bcn2026}
+Banque Cantonale Neuchâteloise (BCN),
+\textit{BCN Boost 2026 -- Communiqué de presse},
+March 2026.
+Available at:
+\url{https://www.bcn.ch/sites/default/files/communiques_presse/260331-BCN-CP-Boost-2026.pdf}
+
+\bibitem{ipi2026}
+P. Bruns and D. Rees,
+\textit{AI and Patent Searches},
+ip-search Whitepaper,
+Swiss Federal Institute of Intellectual Property,
+2026.
+
+
+\end{thebibliography}
+
+
+\section{Appendix - Exemple of interaciton with the european patent organim to buid our dataset}
+
+\subsection{Retrieve domain specific document's references}
+
+\begin{lstlisting}[
+    caption={Retrieving European watchmaking patents from EPO OPS},
+    label={lst:epo_search}
+]
+#!/bin/bash
+
+# Search for European patents in category G04 (2025)
+QUERY='(ic = G04 and pn = EP) and pd within "20250101 20251231"'
+
+# Retrieve the first 100 patent references
+curl -sG "https://ops.epo.org/3.2/rest-services/published-data/search" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Accept: application/exchange+xml" \
+    -H "X-OPS-Range: 1-100" \
+    --data-urlencode "q=$QUERY" \
+    -o patents_1.xml
+\end{lstlisting}
+
+
+
+\begin{lstlisting}[
+    language=XML,
+    caption={xml content of the first request},
+    label={lst:epo_xml}
+]
+<ops:biblio-search
+    total-result-count="413"
+    publications-count="100">
+
+    <ops:query syntax="CQL">
+        (ic = G04 and pn = EP) and pd within "20250101 20251231"
+    </ops:query>
+
+    <ops:range begin="1" end="100"/>
+
+    <ops:search-result>
+
+        <ops:publication-reference>
+            <document-id document-id-type="docdb">
+                <country>EP</country>
+                <doc-number>4671876</doc-number>
+                <kind>A1</kind>
+            </document-id>
+        </ops:publication-reference>
+
+        <!-- Same structure repeated for the remaining 99 patents -->
+
+    </ops:search-result>
+</ops:biblio-search>
+\end{lstlisting}
+
+
+
+
+
+\end{document}
