@@ -1,4 +1,7 @@
-.DS_Store
+*.DS_Store
+
+*.venv
+*.env
 
 # LaTeX temporary files
 *.aux
