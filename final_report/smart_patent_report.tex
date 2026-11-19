@@ -1,0 +1,89 @@
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usepackage[accepted]{icml2025}
+
+\icmltitlerunning{RAG-Based Patent Search for Watchmaking Innovation}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Empowering Neuchâtel's Watchmaking Innovators
+with RAG-Based Patent Search}
+
+\begin{icmlauthorlist}
+\icmlauthor{Alexis Rosenfeld}{unine}
+\icmlauthor{Boris Verdecia Echarte}{unine}
+\icmlauthor{Loris Moro Palma}{unine}
+\end{icmlauthorlist}
+
+\icmlaffiliation{unine}{
+University of Neuchâtel,
+Neuchâtel, Switzerland
+}
+
+\icmlcorrespondingauthor{Alexis Rosenfeld}{
+alexis.rosenfeld@unine.ch
+}
+
+\icmlkeywords{Generative AI, RAG, Patents,
+Watchmaking, Embeddings}
+
+\vskip 0.3in
+]
+
+
+
+\begin{abstract}
+
+\end{abstract}
+
+\section{Motivation of Our GenAI Project}
+
+
+Embeddings are a new way of knowledge representation. Former semantic search systems, like the first web browsers, were based on labels and, at most, words present in documents. Thanks to GenAI, the paradigm is offering a lot more flexibility through neural networks and latent space. \cite{zhang2026rag}
+
+In the Swiss legal domain, jurists try to use these systems to improve the reliability and efficiency of their decisions. For example, in the subdomain of intellectual property, jurists are confronted with the exercise of prior art evaluation to address the viability of specific claims (some people submit new patent ideas, and the intellectual property institute needs to check whether they overlap with existing claims).
+
+One of the legacy tools used to conduct this research \cite{ipi2026} is index-based search. Our goal is to see how embeddings, for example in the context of RAG, could enhance this search thanks to patent-specific fine-tuned neural networks.
+
+A global patent dataset is not tractable. We use our divide-and-conquer philosophy to provide a context-specific solution. Indeed, as we are in a watchmaking region, we will try to build a solution for watchmaking innovators. A lot of innovation takes place in this region. Furthermore, prizes for innovative solutions are frequently awarded to inventions developed in symbiosis with the regional ecosystem \cite{bcn2026}.
+
+This applied project could have real benefits for local actors in the watchmaking sector as well as giving us the possiblity to be relevant for thoses innovation challges.
+
+\section{Collection of Domain-Specific Patents
+for LLM Fine-Tuning}
+
+% Your existing dataset section
+
+% Your existing bibliography goes here
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+
+
+\clearpage
+\appendix
+\onecolumn
+
+
+
+
+
+
+\section{Example of Interaction with the
+European Patent Office to Build Our Dataset}
+
+% Your existing EPO listings go here
+
+\end{document}

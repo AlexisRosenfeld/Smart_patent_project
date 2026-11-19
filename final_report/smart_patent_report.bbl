@@ -1,0 +1,23 @@
+\begin{thebibliography}{3}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Banque Cantonale Neuchâteloise}(2026)]{bcn2026}
+{Banque Cantonale Neuchâteloise}.
+\newblock {BCN Boost 2026 -- Communiqué de presse}, March 2026.
+\newblock URL \url{https://www.bcn.ch/sites/default/files/communiques_presse/260331-BCN-CP-Boost-2026.pdf}.
+
+\bibitem[Bruns and Rees(2026)]{ipi2026}
+P.~Bruns and D.~Rees.
+\newblock {AI and Patent Searches}.
+\newblock ip-search whitepaper, Swiss Federal Institute of Intellectual Property, 2026.
+
+\bibitem[Zhang et~al.(2026)Zhang, Lei, Yang, Liu, Wang, Weng, Amaratunga, Lin, and Wang]{zhang2026rag}
+J.~Zhang, S.~Lei, Z.~Yang, B.~Liu, Z.~Wang, X.~Weng, G.~Amaratunga, Y.~Lin, and H.~Wang.
+\newblock Self-knowledge retrieval augmented generation framework for patent matching, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.11030}.
+
+\end{thebibliography}
