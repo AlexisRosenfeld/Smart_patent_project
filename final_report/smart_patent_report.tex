@@ -45,6 +45,15 @@ Watchmaking, Embeddings}
 
 \begin{abstract}
 
+This course project aims to investigate and compare different
+Retrieval-Augmented Generation (RAG) configurations to support
+patent-related innovation questions in the watchmaking industry.
+
+We introduce an evaluation pipeline to benchmark patent retrieval
+accuracy based on innovation claims and compare the performance
+of our proposed solutions against state-of-the-art industry
+reference models, such as OpenAI GPT-6 and Anthropic Claude.
+
 \end{abstract}
 
 \section{Motivation of Our GenAI Project}
@@ -62,6 +71,68 @@ This applied project could have real benefits for local actors in the watchmakin
 
 \section{Collection of Domain-Specific Patents
 for LLM Fine-Tuning}
+
+
+
+
+
+\section{Job to be done: à implémenter dans le rapport}
+
+Ok les gens,
+
+Pour obtenir les différents points, il faut garder en tête le mindset suivant :
+
+\begin{quote}
+    Aussi simple que possible, mais aussi compliqué que nécessaire.
+\end{quote}
+
+On n'a pas besoin de faire des modèles compliqués (on peut simplement utiliser des retrievers). L'important est de pouvoir :
+
+\begin{itemize}
+    \item Bien benchmarker notre solution en trouvant une manière de mesurer une ``patent-flavoured accuracy''.
+    
+    \item Par exemple, mesurer dans quelle proportion, à partir de questions générées sur nos brevets, notre système retrouve le bon brevet d'origine.
+    
+    \item Comparer différentes configurations pour identifier les solutions les plus pertinentes.
+\end{itemize}
+
+\subsection{Structure du rapport}
+
+Notre rapport doit aborder les différents points du cahier des charges (voir \texttt{rubric.md}, également présent dans le dossier courant).
+
+\begin{itemize}
+    \item Motivation and the problem statement
+    \item Prior art and background
+    \item The proposed application: model architecture and fine-tuning method
+    \item The proposed inference acceleration
+    \item The evaluation results: application quality and run-time performance
+    \item Conclusions: what can be the future direction
+    \item References
+\end{itemize}
+
+\subsection{Feedback de Bert}
+
+Bert a proposé les éléments suivants :
+
+\begin{itemize}
+    \item Prendre des solutions telles que GPT-6 ou Claude comme baselines pour les comparer à notre solution (voir la démo de Loris).
+
+    \item Calculer un score binaire : est-ce que le brevet retourné par le RAG correspond au brevet à partir duquel la question a été générée ? Cela permet de calculer une accuracy.
+\end{itemize}
+
+\subsection{Mots-clés mentionnés par Bert}
+
+\begin{itemize}
+    \item À compléter.
+\end{itemize}
+
+Bonne chance les gars, vous allez gérer !
+
+\begin{flushright}
+    \textit{- Soldat Rosenfeld}
+\end{flushright}
+
+
 
 % Your existing dataset section
 
