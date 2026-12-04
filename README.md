@@ -42,3 +42,16 @@ model embedding retrieval:
 - https://arxiv.org/html/2510.22264v1
 - https://arxiv.org/abs/2506.05176v3
 
+
+# TODO:
+
+- [ ] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
+- [ ] Benchmark les modèles d'embeddings listés
+- [ ] Fine tune le meilleur modèle d'embedding
+
+### Idée eval de la pipeline
+
+Comparer notre solution RAG avec un template de réponse.
+VS Gemini + search avec le meme template de réponse.
+ChatGPT
+Caudio
