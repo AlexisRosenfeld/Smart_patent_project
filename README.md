@@ -45,7 +45,7 @@ model embedding retrieval:
 
 # TODO:
 
-- [ ] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
+- [x] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
 - [ ] Benchmark les modèles d'embeddings listés
 - [ ] Fine tune le meilleur modèle d'embedding
 
@@ -54,4 +54,4 @@ model embedding retrieval:
 Comparer notre solution RAG avec un template de réponse.
 VS Gemini + search avec le meme template de réponse.
 ChatGPT
-Caudio
+Claudio
