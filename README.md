@@ -42,14 +42,28 @@ model embedding retrieval:
 - https://arxiv.org/html/2510.22264v1
 - https://arxiv.org/abs/2506.05176v3
 
+### modèles pour la génération
+
+Qwen 3.5-9B (Alibaba)
+Ministral 3 8B (Mistral AI)
+IBM Granite 4.2 8B (IBM)
+Olmo 3 7B Instruct (Ai2)
 
 # TODO:
 
+- [ ] Générer réponses donc créer la pipeline
+- [ ] RAG de base (top-k)
+- [ ] RAG avec reranking
+- [ ] RAG avec fusion d'embeddings
+- [ ] Tester avec différentes tailles de modèles.
+
 - [x] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
-- [ ] Benchmark les modèles d'embeddings listés
-- [ ] Fine tune le meilleur modèle d'embedding
+- [x] Benchmark les modèles d'embeddings listés
 
 ### Idée eval de la pipeline
+
+Filtrer les patents pris en compte dans le contexte avec un treshlod,<br>
+en utilisant la similarité cosinus.
 
 Comparer notre solution RAG avec un template de réponse.
 VS Gemini + search avec le meme template de réponse.
