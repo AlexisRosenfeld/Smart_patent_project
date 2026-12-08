@@ -60,12 +60,18 @@ Olmo 3 7B Instruct (Ai2)
 - [x] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
 - [x] Benchmark les modèles d'embeddings listés
 
+
 ### Idée eval de la pipeline
 
 Filtrer les patents pris en compte dans le contexte avec un treshlod,<br>
 en utilisant la similarité cosinus.
 
-Comparer notre solution RAG avec un template de réponse.
-VS Gemini + search avec le meme template de réponse.
-ChatGPT
-Claudio
+Comparer notre solution RAG avec un template de réponse.<br>
+VS Gemini + search avec le meme template de réponse.<br>
+ChatGPT<br>
+Claudio<br>
+
+
+# refs
+
+nemotron reranking: https://arxiv.org/html/2612.02850v1#S5
