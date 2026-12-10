@@ -39,14 +39,13 @@ Watchmaking, Embeddings}
 
 \vskip 0.3in
 ]
+
 \begin{abstract}
+This course project investigates different Retrieval Augmented Generation (RAG) configurations for patent-related innovation questions in the watchmaking industry.
 
-This course project aims to investigate and compare different Retrieval-Augmented Generation (RAG) configurations to support patent-related innovation questions in the watchmaking industry.
+We develop an evaluation pipeline to compare several embedding models and retrieval strategies using synthetic patent queries, while considering both retrieval accuracy and inference time. Based on these experiments, we select an efficient retrieval configuration for the final RAG system.
 
-We introduce an evaluation pipeline to benchmark patent retrieval accuracy using different types of synthetic queries. We compare several embedding models and retrieval strategies, including reranking and embedding fusion, while also measuring inference time. Based on these experiments, we select an efficient retrieval configuration for the final RAG system.
-
-For the generation part, we compare three models from the same family, Qwen3-1.7B, Qwen3-8B, and Qwen3-14B, and investigate different prompting strategies. These include a basic RAG prompt, a prompt allowing the model to express uncertainty, and a similarity-aware RAG strategy based on the retriever cosine similarity score. The final systems are evaluated using patent identification accuracy, rejection of negative queries, inference time, and RAGAS metrics.
-
+We then compare Qwen3 models of different sizes and three prompting strategies, including a similarity-aware approach based on the retriever score. The final systems are evaluated using patent identification accuracy, rejection of negative queries, inference time, and RAGAS metrics.
 \end{abstract}
 
 
@@ -104,7 +103,7 @@ To investigate this problem, we compare three prompting strategies:
 
     \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
 
-    \item \textbf{Threshold RAG}: the system uses the cosine similarity score produced by the Nemotron retriever to select a different system prompt depending on the confidence of the retrieval.
+    \item \textbf{Threshold RAG}: the system uses the cosine similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
 
 \end{enumerate}
 
