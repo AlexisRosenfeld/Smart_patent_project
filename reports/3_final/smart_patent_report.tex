@@ -103,11 +103,9 @@ To investigate this problem, we compare three prompting strategies:
 
     \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
 
-    \item \textbf{Threshold RAG}: the system uses the cosine similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
+    \item \textbf{Threshold RAG}: the system uses the similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
 
 \end{enumerate}
-
-The exact similarity thresholds for the Threshold RAG are still under investigation.
 
 \textbf{TODO: Insert the final prompts and selected similarity thresholds.}
 
@@ -117,17 +115,11 @@ The exact similarity thresholds for the Threshold RAG are still under investigat
 Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
 
 We investigate:
-
 \begin{itemize}
-
     \item different embedding model sizes and architectures;
-
     \item reranking of the first retrieved candidates;
-
     \item fusion of complementary embedding models;
-
     \item retrieval accuracy versus inference time.
-
 \end{itemize}
 
 For reranking, the embedding model first retrieves a larger set of candidate patents. A second model then evaluates these candidates more precisely and reorders them before selecting the final top-$k$ patents.
@@ -242,15 +234,45 @@ Generation inference is performed using vLLM to improve execution efficiency.
 
 \section{The Evaluation Results: Application Quality and Run-Time Performance}
 
+\subsection{Retriever Benchmark}
+
+We first evaluate retrieval independently from generation. We use the same patent corpus and four evaluation datasets to compare embedding-only retrieval, reranking of the top 50 candidates, and reciprocal rank fusion (RRF). Hit@1, Hit@5, and Hit@10 check whether a relevant patent appears within each cutoff. MRR@10 uses the first relevant rank, and nDCG@10 also rewards placing other relevant patents near the top. Accuracy uses positive queries. Mean latency uses all queries and covers query embedding, search, and reranking when used.
+
+\begin{table*}[t]
+\centering
+\caption{Retrieval results on the four evaluation datasets. Hit rates are percentages, and latency is the mean time per query in milliseconds.}
+\label{tab:embedding-results}
+\small
+\begin{tabular}{lrrrrrr}
+    \toprule
+    Pipeline & Hit@1 (\%) & Hit@5 (\%) & Hit@10 (\%) & MRR@10 & nDCG@10 & Latency (ms) \\
+    \midrule
+    Nemotron 3.5 + NVIDIA reranking & 94.3473 & 99.6698 & 99.7863 & 0.968207 & 0.975765 & 715.456197 \\
+    Nemotron 3.5 & 91.9386 & 99.0482 & 99.4949 & 0.952143 & 0.962975 & 36.210523 \\
+    Llama Nemotron 1B v2 & 91.8998 & 98.9899 & 99.6115 & 0.951797 & 0.963190 & 25.750875 \\
+    Nemotron + Qwen fusion (RRF) & 90.8897 & 98.9899 & 99.6698 & 0.945729 & 0.958672 & 77.384187 \\
+    Qwen 0.6B + ColBERT & 78.3411 & 92.8127 & 96.1538 & 0.848330 & 0.876148 & 299.947636 \\
+    Llama Nemotron 1B v2 + ColBERT & 78.2051 & 92.9681 & 96.0179 & 0.847098 & 0.874940 & 282.791522 \\
+    \bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Reranking.}
+Candidate Hit@50 ranged from 99.825\% to 99.942\%, so the main difficulty was ranking the relevant patent near the top. The NVIDIA reranker improved 4.124\% of ranks with a relevant candidate and worsened 1.459\%. With Llama Nemotron, ColBERT lowered proposal Hit@1 from 92.65\% to 61.90\%. In a targeted test on 30 proposal failures, raising the query cap from 32 to 64 tokens improved 21 ranks and raised Hit@1 from 0\% to 40\%. This suggests that truncation contributed to these failures. Mean reranking time rose from 259.33 to 733.04\,ms, so we kept the longer setting to this small test.
+
+\subsubsection{Retriever Selection}
+
+In Table~\ref{tab:embedding-results}, Nemotron 3.5 with NVIDIA reranking has the highest accuracy, with 94.35\% Hit@1 and 99.79\% Hit@10 at about 715\,ms per query. Llama Nemotron 1B v2 reaches 91.90\% Hit@1 and 99.61\% Hit@10 at about 26\,ms. The reranker gains about 2.45 percentage points at Hit@1 and takes about 28 times as long. We use \nolinkurl{nvidia/llama-nemotron-embed-1b-v2} in the final RAG pipeline because it gives the best accuracy and latency trade-off for our application among the tested configurations. We keep this retriever fixed in the generation experiments.
+
+
+\subsection{Generation Benchmark}
+
 \textbf{TODO:}
 
 This section will contain:
 
 \begin{itemize}
 
-    \item embedding model benchmark results;
-    \item retrieval and reranking comparison;
-    \item retrieval accuracy versus inference time;
     \item comparison of Qwen3-1.7B, Qwen3-8B, and Qwen3-14B;
     \item comparison of the three RAG prompting strategies;
     \item patent identification and negative-query rejection accuracy;
@@ -276,7 +298,7 @@ They were used for:
 
     \item \textbf{Code assistance}: to accelerate code correction and debugging during the development process;
 
-    \item \textbf{Writing assistance}: to improve English grammar, scientific writing, and the clarity of formulations. An example of such reformulation is presented in Figure~\ref{fig:reformulation_example}.
+    \item \textbf{Writing assistance}: to improve English grammar, scientific writing, and the clarity of formulations. An example of such reformulation is presented in Figure~\ref{fig:reformulation-example}.
 
 \end{itemize}
 
@@ -284,7 +306,7 @@ They were used for:
     \centering
     \includegraphics[width=\columnwidth]{reformulation_exemple.png}
     \caption{Example of LLM-assisted scientific writing reformulation.}
-    \label{fig:reformulation_example}
+    \label{fig:reformulation-example}
 \end{figure}
 
 LLMs were not used to automatically determine the scientific conclusions of the project. The team remains responsible for the design of the experiments, interpretation of the results, and correctness of the final system.
