@@ -39,49 +39,246 @@ Watchmaking, Embeddings}
 
 \vskip 0.3in
 ]
-
-
-
 \begin{abstract}
 
-This course project aims to investigate and compare different
-Retrieval-Augmented Generation (RAG) configurations to support
-patent-related innovation questions in the watchmaking industry.
+This course project aims to investigate and compare different Retrieval-Augmented Generation (RAG) configurations to support patent-related innovation questions in the watchmaking industry.
 
-We introduce an evaluation pipeline to benchmark patent retrieval
-accuracy based on innovation claims and compare the performance
-of our proposed solutions against state-of-the-art industry
-reference models, such as OpenAI GPT-6 and Anthropic Claude.
+We introduce an evaluation pipeline to benchmark patent retrieval accuracy using different types of synthetic queries. We compare several embedding models and retrieval strategies, including reranking and embedding fusion, while also measuring inference time. Based on these experiments, we select an efficient retrieval configuration for the final RAG system.
+
+For the generation part, we compare three models from the same family, Qwen3-1.7B, Qwen3-8B, and Qwen3-14B, and investigate different prompting strategies. These include a basic RAG prompt, a prompt allowing the model to express uncertainty, and a similarity-aware RAG strategy based on the retriever cosine similarity score. The final systems are evaluated using patent identification accuracy, rejection of negative queries, inference time, and RAGAS metrics.
 
 \end{abstract}
 
+
 \section{Motivation of Our GenAI Project}
 
+Embeddings provide a new way of representing knowledge. Former semantic search systems, such as early web search engines, were mainly based on labels and words present in documents. With neural networks and latent representations, modern systems provide more flexibility for measuring semantic similarity between texts. \cite{zhang2026rag}
 
-Embeddings are a new way of knowledge representation. Former semantic search systems, like the first web browsers, were based on labels and, at most, words present in documents. Thanks to GenAI, the paradigm is offering a lot more flexibility through neural networks and latent space. \cite{zhang2026rag}
+In the Swiss legal domain, jurists are investigating these systems to improve the reliability and efficiency of their work. For example, in the field of intellectual property, jurists are confronted with prior-art evaluation to assess the viability of new claims. When someone proposes a new invention, existing patents must be searched to determine whether similar ideas have already been protected.
 
-In the Swiss legal domain, jurists try to use these systems to improve the reliability and efficiency of their decisions. For example, in the subdomain of intellectual property, jurists are confronted with the exercise of prior art evaluation to address the viability of specific claims (some people submit new patent ideas, and the intellectual property institute needs to check whether they overlap with existing claims).
+One of the traditional tools used to conduct this research \cite{ipi2026} is index-based search. Our goal is to investigate whether embedding-based retrieval and RAG can improve this search by retrieving patents that are semantically related to a user's query.
 
-One of the legacy tools used to conduct this research \cite{ipi2026} is index-based search. Our goal is to see how embeddings, for example in the context of RAG, could enhance this search thanks to patent-specific fine-tuned neural networks.
+A global patent dataset would be too large for the scope and computational resources of this project. We therefore use a more context-specific approach. Since the project is developed in the Neuchâtel region, we focus on watchmaking-related patents. Innovation plays an important role in the regional watchmaking ecosystem, and prizes for innovative solutions are regularly awarded to projects developed in the region \cite{bcn2026}.
 
-A global patent dataset is not tractable. We use our divide-and-conquer philosophy to provide a context-specific solution. Indeed, as we are in a watchmaking region, we will try to build a solution for watchmaking innovators. A lot of innovation takes place in this region. Furthermore, prizes for innovative solutions are frequently awarded to inventions developed in symbiosis with the regional ecosystem \cite{bcn2026}.
+This applied project therefore aims to investigate whether a domain-specific RAG system could provide useful support to local actors searching for related patents when developing new watchmaking ideas.
+\section{Prior Art and Background}
 
-This applied project could have real benefits for local actors in the watchmaking sector as well as giving us the possiblity to be relevant for thoses innovation challges.
-
-\section{Collection of Domain-Specific Patents
-for LLM Fine-Tuning}
-
+\textbf{TODO:} Discuss existing work on patent matching using RAG, in particular the Self-Knowledge RAG approach and the use of ontology-based representations. Then explain how our project differs by focusing on a smaller, domain-specific solution for the watchmaking industry of the Neuchâtel region.
 
 
+\section{Collection of Domain-Specific Patents}
+
+\textbf{TODO:} Alexis: explain how the patent data were collected using \textit{Google Patents BigQuery}.
+
+Our base database used for the RAG system and experiments is a JSON dataset containing European patents related to the watchmaking industry. The dataset is static, although we are aware that patent databases evolve over time and that a practical application would require regular updates.
+
+Each patent in the dataset is represented by an ID, a title, a description, its categories, and its publication date.
+
+We are also aware that real patent documents are more complex than simple text descriptions and may contain PDFs, figures, tables, and other information. For practical and computational reasons, we limited ourselves to the textual information available in our dataset. This could be investigated further in future work, for example using multimodal RAG approaches such as RAG-Anything.
+
+
+\section{The Proposed Application: Model Architecture and Adaptation}
+
+The proposed application uses Retrieval-Augmented Generation (RAG) for patent search. Even large language models can hallucinate or generate information that is not supported by existing patents. By retrieving information directly from our patent database, the goal is to provide the model with relevant external context before generating its answer.
+
+In our application, the user can ask a technical question or propose a new idea. The system should then return one or several potentially relevant patents, or indicate that no sufficiently relevant patent was found.
+
+RAG is a natural architecture for this task because the knowledge is stored externally instead of being entirely contained in the parameters of the language model. It also allows us to investigate whether relatively small open models can generate useful answers when they are provided with relevant patent context. In a practical application, this could also make it possible to deploy models in more controlled environments when invention ideas are confidential.
+
+A classical RAG system consists of a document database and an embedding model. The embedding model transforms the documents into vectors in a latent space. When the user submits a query, the query is also transformed into an embedding. A similarity measure is then used to compare the query embedding with the patent embeddings and retrieve the top-$k$ most similar patents.
+
+The original user query and the retrieved patent information are then provided to the generative language model through the prompt.
+
+\textbf{TODO: Insert RAG architecture diagram.}
+
+
+\subsection{Prompting Strategies}
+
+One problem with a classical RAG system is that the retriever will always return the top-$k$ documents, even when the user query has no good match in the database. The generation model may therefore produce an answer based on weakly related retrieved patents.
+
+To investigate this problem, we compare three prompting strategies:
+
+\begin{enumerate}
+
+    \item \textbf{Baseline RAG}: the model receives the user query and the retrieved patent context and is simply asked to answer based on this information.
+
+    \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
+
+    \item \textbf{Threshold RAG}: the system uses the cosine similarity score produced by the Nemotron retriever to select a different system prompt depending on the confidence of the retrieval.
+
+\end{enumerate}
+
+The exact similarity thresholds for the Threshold RAG are still under investigation.
+
+\textbf{TODO: Insert the final prompts and selected similarity thresholds.}
+
+
+\subsection{Retrieval Strategies}
+
+Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
+
+We investigate:
+
+\begin{itemize}
+
+    \item different embedding model sizes and architectures;
+
+    \item reranking of the first retrieved candidates;
+
+    \item fusion of complementary embedding models;
+
+    \item retrieval accuracy versus inference time.
+
+\end{itemize}
+
+For reranking, the embedding model first retrieves a larger set of candidate patents. A second model then evaluates these candidates more precisely and reorders them before selecting the final top-$k$ patents.
+
+We compare whether larger embedding models systematically perform better, whether reranking improves the initial retrieval, and whether combining complementary embedding models provides an advantage over using a single model.
+
+
+\subsection{Generation Models}
+
+The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
+
+To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models:
+
+\begin{itemize}
+
+    \item Qwen3-1.7B;
+    \item Qwen3-8B;
+    \item Qwen3-14B.
+\end{itemize}
+
+The same retrieval system and prompting strategies are used for each model. This allows us to study the trade-off between generation quality and inference cost while changing mainly the size of the generative model.
+
+
+\subsection{Generation Quality Evaluation}
+
+Even when the correct patent is retrieved, the generated answer may still be incomplete, irrelevant, or unsupported by the retrieved context.
+
+We therefore evaluate the generation stage using two complementary approaches.
+
+First, we use direct metrics that can be computed automatically, such as whether the expected patent is correctly identified and whether negative queries are correctly rejected.
+
+Second, we use the RAGAS framework to evaluate qualitative properties of the generated answers with an external language model acting as a judge.
+
+The considered metrics include:
+
+\begin{itemize}
+
+    \item \textbf{Faithfulness}: whether the generated claims are supported by the retrieved context;
+
+    \item \textbf{Response Relevancy}: whether the generated answer addresses the original user query;
+
+    \item \textbf{Context Utilization}: whether the retrieved context is effectively used in the generated answer.
+
+\end{itemize}
+
+Because this evaluation requires API calls to an external model, RAGAS will be evaluated on a fixed subset of the full evaluation dataset.
+
+\textbf{TODO: Add RAGAS reference, final judge model, and selected evaluation subset.}
+
+
+\subsection{Evaluation Dataset}
+
+One of the main difficulties of this project was finding an appropriate way to evaluate the RAG system. No labeled evaluation dataset was available for our specific patent collection.
+
+Creating such a dataset manually would require significant expertise in both watchmaking and intellectual property. Since the three members of the group are not experts in these domains and we could not ask regional jurists or watchmaking experts to create a sufficiently large dataset, we decided to generate synthetic evaluation data using language models.
+
+To reduce dependence on a single model or generation method, we created several independent evaluation datasets using different models and approaches.
+
+For each patent, we consider several types of evaluation queries:
+
+\begin{itemize}
+
+    \item \textbf{Positive queries:}
+
+    \begin{itemize}
+        \item \textit{Factoid}: simple factual questions whose answer can be found in the patent.
+        \item \textit{Proposal}: natural-language descriptions of an invention or idea corresponding to a patent.
+        \item \textit{Features}: concise descriptions of characteristic technical features of a patent.
+    \end{itemize}
+
+    \item \textbf{Negative queries:}
+
+    \begin{itemize}
+        \item \textit{Negative unrelated}: technical queries clearly outside the domain of the patent collection.
+        \item \textit{Negative related}: queries related to watchmaking or similar technologies, but designed not to correspond to a patent in the collection.
+    \end{itemize}
+
+\end{itemize}
+
+The negative related category is particularly important because these queries can still have relatively high semantic similarity with patents in the database despite having no correct patent match.
+
+
+We created the evaluation datasets using several approaches:
+
+\begin{enumerate}
+
+    \item \textbf{Gemini Neon}: the patent dataset was provided to Gemini Neon, which was asked to generate an evaluation dataset covering the five query types described above.
+
+    \item \textbf{Qwen4-35B}: we used a similar approach with Qwen4-35B. The dataset was generated on Kaggle using two T4 GPUs.
+
+    \item \textbf{Qwen3-32B + Gemini Hydrogen}: Qwen3-32B was used to generate the three positive query types, while Gemini Hydrogen was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
+
+    \item \textbf{Qwen3-14B + Qwen3-32B + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B first generates a large number of positive queries. Qwen3-32B then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries.
+
+\end{enumerate}
+
+\textbf{TODO: Add references to the models and exact dataset sizes.}
+
+
+\section{The Proposed Inference Acceleration}
+
+An important objective of the project is not only to maximize accuracy but also to investigate the trade-off between quality and inference cost.
+
+For retrieval, we compare both accuracy and inference latency and select Llama-Nemotron-Embed-1B-v2 for the final RAG pipeline because it provides a strong accuracy-to-latency trade-off compared with the more expensive reranking configurations.
+
+For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B to investigate whether the additional computational cost of larger models results in significantly better generated answers.
+
+Generation inference is performed using vLLM to improve execution efficiency.
+
+\textbf{TODO: Update the embedding benchmark using vLLM and report the final latency measurements.}
+
+
+\section{The Evaluation Results: Application Quality and Run-Time Performance}
+
+\textbf{TODO:}
+
+This section will contain:
+
+\begin{itemize}
+
+    \item embedding model benchmark results;
+    \item retrieval and reranking comparison;
+    \item retrieval accuracy versus inference time;
+    \item comparison of Qwen3-1.7B, Qwen3-8B, and Qwen3-14B;
+    \item comparison of the three RAG prompting strategies;
+    \item patent identification and negative-query rejection accuracy;
+    \item RAGAS evaluation;
+    \item end-to-end inference time.
+\end{itemize}
+
+
+\section{Conclusions and Future Directions}
+
+\textbf{TODO: Complete after the final generation experiments.}
 
 
 \section{Use of LLMs During This Work}
 
-Throughout this project, Large Language Models (LLMs) were used as supporting tools for two main purposes:
+Throughout this project, Large Language Models (LLMs) were used both as components of the experimental methodology and as supporting development tools.
+
+They were used for:
 
 \begin{itemize}
-    \item \textbf{Code assistance:} To accelerate code correction and debugging during the development process.
-    \item \textbf{Writing assistance:} To improve English grammar, scientific writing, and the clarity of formulations. An example of such reformulation is presented in Figure~\ref{fig:reformulation_example}.
+
+    \item \textbf{Synthetic evaluation data}: to generate and filter the evaluation queries used in our experiments;
+
+    \item \textbf{Code assistance}: to accelerate code correction and debugging during the development process;
+
+    \item \textbf{Writing assistance}: to improve English grammar, scientific writing, and the clarity of formulations. An example of such reformulation is presented in Figure~\ref{fig:reformulation_example}.
+
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -91,69 +288,9 @@ Throughout this project, Large Language Models (LLMs) were used as supporting to
     \label{fig:reformulation_example}
 \end{figure}
 
-Nevertheless, LLMs were not used to generate additional scientific content that had not been initially conceived by the team members. In particular, they were not used to fill gaps in the report with automatically generated content.
+LLMs were not used to automatically determine the scientific conclusions of the project. The team remains responsible for the design of the experiments, interpretation of the results, and correctness of the final system.
 
-Furthermore, the team remains fully responsible for the system's functionality and correctness. This responsibility relies on maintaining sufficient control over the generated code and possessing the necessary theoretical and technical knowledge to review, correct, and validate the system's behavior.
-
-
-
-
-\section{Job to be done: à implémenter dans le rapport}
-
-Ok les gens,
-
-Pour obtenir les différents points, il faut garder en tête le mindset suivant :
-
-\begin{quote}
-    Aussi simple que possible, mais aussi compliqué que nécessaire.
-\end{quote}
-
-On n'a pas besoin de faire des modèles compliqués (on peut simplement utiliser des retrievers). L'important est de pouvoir :
-
-\begin{itemize}
-    \item Bien benchmarker notre solution en trouvant une manière de mesurer une ``patent-flavoured accuracy''.
-    
-    \item Par exemple, mesurer dans quelle proportion, à partir de questions générées sur nos brevets, notre système retrouve le bon brevet d'origine.
-    
-    \item Comparer différentes configurations pour identifier les solutions les plus pertinentes.
-\end{itemize}
-
-\subsection{Structure du rapport}
-
-Notre rapport doit aborder les différents points du cahier des charges (voir \texttt{rubric.md}, également présent dans le dossier courant).
-
-\begin{itemize}
-    \item Motivation and the problem statement
-    \item Prior art and background
-    \item The proposed application: model architecture and fine-tuning method
-    \item The proposed inference acceleration
-    \item The evaluation results: application quality and run-time performance
-    \item Conclusions: what can be the future direction
-    \item References
-\end{itemize}
-
-\subsection{Feedback de Bert}
-
-Bert a proposé les éléments suivants :
-
-\begin{itemize}
-    \item Prendre des solutions telles que GPT-6 ou Claude comme baselines pour les comparer à notre solution (voir la démo de Loris).
-
-    \item Calculer un score binaire : est-ce que le brevet retourné par le RAG correspond au brevet à partir duquel la question a été générée ? Cela permet de calculer une accuracy.
-\end{itemize}
-
-\subsection{Mots-clés mentionnés par Bert}
-
-\begin{itemize}
-    \item À compléter.
-\end{itemize}
-
-Bonne chance les gars, vous allez gérer !
-
-\begin{flushright}
-    \textit{- Soldat Rosenfeld}
-\end{flushright}
-
+Similarly, the team remains responsible for understanding and validating the generated code and for maintaining sufficient theoretical and technical knowledge to review and correct the system's behavior.
 
 
 % Your existing dataset section
@@ -174,8 +311,7 @@ Bonne chance les gars, vous allez gérer !
 
 
 
-\section{Example of Interaction with the
-European Patent Office to Build Our Dataset}
+%\section{Example of Interaction with the European Patent Office to Build Our Dataset}
 
 % Your existing EPO listings go here
 
