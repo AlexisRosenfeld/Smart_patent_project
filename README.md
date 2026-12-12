@@ -1,104 +1,71 @@
-# TODO
+# MSGAI - Project
 
-### Evaluation datasets
+## Idées
 
-We created several independent evaluation datasets with different LLMs in order to avoid relying on a single synthetic benchmark.
+### Retriever
 
-- [x] Combine the old `q_random`, `q_related`, `qa_clean` and `queries_clean` datasets for Qwen 32B
-- [x] Create multiple evaluation sets with:
-  - `proposal`
-  - `features`
-  - `factoid`
-  - `negative_related`
-  - `negative_unrelated`
-- [x] Normalize the evaluation datasets to use the same format
+On veut d'abord évaluer plusieurs modèles de embeddings avec une datatbase plus
+grande que celle qu'on a actuellement. Tout simplement de manière binaire (patent retrouvé ou pas).
 
-### Retrieval benchmark
+#### Modèles
 
-We benchmarked several embedding models on the same patent corpus and compared both retrieval quality and inference time.
+| # | Model | Role | Patent benchmark, nDCG@10 | License |
+| --- | --- | --- | --- | --- |
+| 1 | BM25 | Keyword baseline | 0.153 | none |
+| 2 | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | Fine-tuning candidate | 0.167 | Apache 2.0 |
+| 3 | [microsoft/harrier-oss-v1-0.6b](https://ai.azure.com/catalog/models/microsoft-harrier-oss-v1-0.6b) | Fine-tuning candidate | not tested | MIT |
+| 4 | [nvidia/llama-nemotron-embed-1b-v2](https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2) | Fine-tuning candidate | 0.181 (assumed same model) | NVIDIA Open Model License |
+| 5 | [datalyes/patembed-base](https://huggingface.co/datalyes/patembed-base/blob/main/README.md) | Patent-specific reference | 0.167 | CC BY-NC-SA 4.0 |
+| 6 | [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | Classic multilingual reference | 0.132 | MIT |
+| 7 | [Qwen/Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B) | Ceiling, evaluation only | 0.187 | Apache 2.0 |
+| 8 | [nvidia/Nemotron-3-Embed-8B-BF16](https://huggingface.co/nvidia/Nemotron-3-Embed-8B-BF16) | Optional ceiling, evaluation only | not tested | commercial use allowed per its card |
 
-- [x] Benchmark multiple embedding models
-- [x] Measure:
-  - Hit@1
-  - Hit@5
-  - Hit@10
-  - MRR@10
-  - nDCG@10
-  - inference time
-- [x] Compare the results across several evaluation datasets
-- [x] Select `Llama-Nemotron-Embed-1B-v2` as the main retriever because it provides the best accuracy / latency trade-off
+si la flemme tester seulement 1, 2, 3 ,4 et 7
 
-### Retrieval improvements
+### Génération de réponses
 
-We tested several strategies to improve the first-stage retrieval results.
+On peut faire jouer une sorte de "temperature" sur les top-k patents retrouvés
+comme les LLMs font avec le vocabulaire.
 
-- [x] Test ColBERT reranking
-- [x] Test Nemotron 3.5 reranking
-- [x] Test embedding fusion with Nemotron + Qwen3-Embedding-0.6B
-- [x] Compare the accuracy and latency of the different retrieval pipelines
-- [x] Analyze the effect of reranking on the original top-50 candidates
-- [x] Investigate the poor ColBERT results on long queries
-- [x] Test a longer ColBERT query length on a targeted sample
+On peut aussi prendre en compte plusieurs patents.
+Tester plusieurs manière de génération de réponses (exemple: "prend plus en compte
+le patent le top 1 patent")
 
-Main conclusion so far:
+### Attention
 
-- `Llama-Nemotron-Embed-1B-v2` is the preferred retriever for the final RAG pipeline
-- Nemotron 3.5 + reranking gives slightly better accuracy, but with much higher inference time
-- ColBERT reranking does not provide a good enough accuracy / latency trade-off for our use case
-- Dense embedding fusion did not improve over Nemotron alone
+Ne pas oublier de générer des questions réponses rien à voir avec avec les patents pour vérifier.
 
-### RAG generation pipeline
+### Sources
 
-The next step is to build the complete RAG system using the selected Nemotron retriever.
+model embedding retrieval:
+- https://arxiv.org/abs/2605.24297
+- https://arxiv.org/html/2510.22264v1
+- https://arxiv.org/abs/2506.05176v3
 
-- [ ] Retrieve the top-k patents with Nemotron
-- [ ] Build the context sent to the generation model
-- [ ] Generate an answer based only on the retrieved patents
-- [ ] Include the relevant patent IDs in the generated answer
+### modèles pour la génération
 
-### Generation model comparison
+Qwen 3.5-9B (Alibaba)
+Ministral 3 8B (Mistral AI)
+IBM Granite 4.2 8B (IBM)
+Olmo 3 7B Instruct (Ai2)
 
-We want to compare a few generation models while keeping the retrieval pipeline fixed.
+# TODO:
 
-- [ ] Select 2-3 generation models with different sizes
-- [ ] Compare answer quality
-- [ ] Compare generation time
-- [ ] Compare total end-to-end RAG inference time
+- [ ] Générer réponses donc créer la pipeline
+- [ ] RAG de base (top-k)
+- [ ] RAG avec reranking
+- [ ] RAG avec fusion d'embeddings
+- [ ] Tester avec différentes tailles de modèles.
 
-### Prompt and context strategies
+- [x] Combiner les datasets q_random q_related qa_clean queries_clean pour QWEN 32B
+- [x] Benchmark les modèles d'embeddings listés
 
-We will first use a simple baseline prompt, then test a confidence-aware version based on the retrieval similarity score.
+### Idée eval de la pipeline
 
-- [ ] Basic RAG prompt using the top-k retrieved patents
-- [ ] Similarity-aware prompt
-  - strong match: answer mainly with the strongest patent
-  - uncertain match: mention the most relevant top-k patents
-  - low similarity: indicate that no sufficiently relevant patent was found
-- [ ] Calibrate the similarity thresholds using the positive and negative Nemotron score distributions
+Filtrer les patents pris en compte dans le contexte avec un treshlod,<br>
+en utilisant la similarité cosinus.
 
-### Generation evaluation
-
-The generated answers will be evaluated with both deterministic metrics and RAGAS.
-
-Deterministic evaluation:
-
-- [ ] Correct patent identification accuracy
-- [ ] Negative query rejection accuracy
-- [ ] False positive rate
-- [ ] Separate results for `negative_related` and `negative_unrelated`
-
-RAGAS evaluation:
-
-- [ ] Faithfulness
-- [ ] Response Relevancy
-- [ ] Context Utilization
-
-### Final comparison
-
-The final objective is to compare both quality and efficiency.
-
-- [ ] Compare generation models
-- [ ] Compare the basic and similarity-aware prompts
-- [ ] Compare answer quality and end-to-end inference time
-- [ ] Select the final RAG configuration
-- [ ] Prepare the final report and presentation
+Comparer notre solution RAG avec un template de réponse.
+VS Gemini + search avec le meme template de réponse.
+ChatGPT
+Claudio
