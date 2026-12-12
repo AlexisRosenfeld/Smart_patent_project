@@ -89,87 +89,6 @@ A classical RAG system consists of a document database and an embedding model. T
 The original user query and the retrieved patent information are then provided to the generative language model through the prompt.
 
 \textbf{TODO: Insert RAG architecture diagram.}
-
-
-\subsection{Prompting Strategies}
-
-One problem with a classical RAG system is that the retriever will always return the top-$k$ documents, even when the user query has no good match in the database. The generation model may therefore produce an answer based on weakly related retrieved patents.
-
-To investigate this problem, we compare three prompting strategies:
-
-\begin{enumerate}
-
-    \item \textbf{Baseline RAG}: the model receives the user query and the retrieved patent context and is simply asked to answer based on this information.
-
-    \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
-
-    \item \textbf{Threshold RAG}: the system uses the similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
-
-\end{enumerate}
-
-\textbf{TODO: Insert the final prompts and selected similarity thresholds.}
-
-
-\subsection{Retrieval Strategies}
-
-Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
-
-We investigate:
-\begin{itemize}
-    \item different embedding model sizes and architectures;
-    \item reranking of the first retrieved candidates;
-    \item fusion of complementary embedding models;
-    \item retrieval accuracy versus inference time.
-\end{itemize}
-
-For reranking, the embedding model first retrieves a larger set of candidate patents. A second model then evaluates these candidates more precisely and reorders them before selecting the final top-$k$ patents.
-
-We compare whether larger embedding models systematically perform better, whether reranking improves the initial retrieval, and whether combining complementary embedding models provides an advantage over using a single model.
-
-
-\subsection{Generation Models}
-
-The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
-
-To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models. Only the 14B model uses AWQ quantization.
-
-\begin{itemize}
-
-    \item Qwen3-1.7B;
-    \item Qwen3-8B;
-    \item Qwen3-14B-AWQ.
-\end{itemize}
-
-The same retrieval system and prompting strategies are used for each model. This allows us to study the trade-off between generation quality and inference cost while changing mainly the size of the generative model.
-
-
-\subsection{Generation Quality Evaluation}
-
-Even when the correct patent is retrieved, the generated answer may still be incomplete, irrelevant, or unsupported by the retrieved context.
-
-We therefore evaluate the generation stage using two complementary approaches.
-
-First, we use direct metrics that can be computed automatically, such as whether the expected patent is correctly identified and whether negative queries are correctly rejected.
-
-Second, we use the RAGAS framework to evaluate qualitative properties of the generated answers with an external language model acting as a judge.
-
-The considered metrics include:
-
-\begin{itemize}
-
-    \item \textbf{Faithfulness}: whether the generated claims are supported by the retrieved context;
-
-    \item \textbf{Response Relevancy}: whether the generated answer addresses the original user query;
-
-    \item \textbf{Context Utilization}: whether the retrieved context is effectively used in the generated answer.
-
-\end{itemize}
-
-Because this evaluation requires API calls to an external model, RAGAS will be evaluated on a fixed subset of the full evaluation dataset.
-
-\textbf{TODO: Add RAGAS reference, final judge model, and selected evaluation subset.}
-
-
 \subsection{Evaluation Dataset}
 
 One of the main difficulties of this project was finding an appropriate way to evaluate the RAG system. No labeled evaluation dataset was available for our specific patent collection.
@@ -212,11 +131,96 @@ We created the evaluation datasets using several approaches:
 
     \item \textbf{Qwen3-32B-AWQ + Gemini Hydrogen}: Qwen3-32B-AWQ was used to generate the three positive query types, while Gemini Hydrogen was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
 
-    \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B-AWQ first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries.
+    \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B-AWQ first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries. \textbf{TODO : add ref to huggingface tutorial}
 
 \end{enumerate}
 
 \textbf{TODO: Add references to the models and exact dataset sizes.}
+\subsection{Retrieval Strategies}
+
+Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
+
+We investigate:
+\begin{itemize}
+    \item different embedding model sizes and architectures;
+    \item reranking of the first retrieved candidates;
+    \item fusion of complementary embedding models;
+    \item retrieval accuracy versus inference time.
+\end{itemize}
+
+For reranking, the embedding model first retrieves a larger set of candidate patents. A second model then evaluates these candidates more precisely and reorders them before selecting the final top-$k$ patents.
+
+We compare whether larger embedding models systematically perform better, whether reranking improves the initial retrieval, and whether combining complementary embedding models provides an advantage over using a single model.
+
+For this we will use the metrics 
+\begin{itemize}
+    \item \textbf{Hit@k}: whether the expected patent is present in the top-$k$ retrieved patents for $k$ in $\{1, 5, 10\}$;
+    \item \textbf{MRR@10}: the mean reciprocal rank of the expected patent;
+    \item \textbf{NDCG@10}: the normalized discounted cumulative gain of the expected patent.
+    \item \textbf{Inference time}: the time required to retrieve the top-$k$ patents for a given query.
+\end{itemize}
+\subsection{Prompting Strategies}
+
+One problem with a classical RAG system is that the retriever will always return the top-$k$ documents, even when the user query has no good match in the database. The generation model may therefore produce an answer based on weakly related retrieved patents.
+
+To investigate this problem, we compare three prompting strategies:
+
+\begin{enumerate}
+
+    \item \textbf{Baseline RAG}: the model receives the user query and the retrieved patent context and is simply asked to answer based on this information.
+
+    \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
+
+    \item \textbf{Threshold RAG}: the system uses the similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
+
+\end{enumerate}
+
+\textbf{TODO: Insert the final prompts and selected similarity thresholds.}
+\subsection{Generation Models}
+
+The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
+
+To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models. Only the 14B model uses AWQ quantization.
+
+\begin{itemize}
+
+    \item Qwen3-1.7B;
+    \item Qwen3-8B;
+    \item Qwen3-14B-AWQ.
+\end{itemize}
+
+The same retrieval system and prompting strategies are used for each model. This allows us to study the trade-off between generation quality and inference cost while changing mainly the size of the generative model.
+
+
+\subsection{Generation Quality Evaluation}
+
+Even when the correct patent is retrieved, the generated answer may still be incomplete, irrelevant, or unsupported by the retrieved context.
+
+We therefore evaluate the generation stage using two complementary approaches.
+
+First, we use direct metrics that can be computed automatically, such as whether the expected patent is correctly identified and whether negative queries are correctly rejected.
+
+Second, we use the RAGAS framework to evaluate qualitative properties of the generated answers with an external language model acting as a judge.
+
+The considered metrics include:
+
+\begin{itemize}
+    \item \textbf{Positive queries:}
+    \begin{itemize}
+        \item \textbf{Patent Identification Accuracy} (regex): whether the generated answer correctly identifies the expected patent;
+    \item \textbf{Faithfulness}:(ragas) whether the generated claims are supported by the retrieved context;
+    \item \textbf{Answer Relevancy}:(ragas) whether the generated answer addresses the original user query.
+    \end{itemize}
+    \item \textbf{Negative queries:} RAGAS uses a discrete metric with the categories clean rejection, overreach, and false match.
+\end{itemize}
+
+Because this evaluation requires API calls to an external judge model, RAGAS was evaluated on a fixed subset of the full evaluation dataset. We sampled 100 queries from each evaluation set, with 20 queries per query type using the same random seed. This resulted in a total of 400 queries for the RAGAS evaluation.
+
+We used GPT-4o-mini as the judge model for the RAGAS evaluation.
+\textbf{TODO: Add RAGAS reference}
+
+
+
 
 
 \section{The Proposed Inference Acceleration}
@@ -227,15 +231,67 @@ For retrieval, we compare both accuracy and inference latency and select Llama-N
 
 For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B-AWQ to investigate whether the additional computational cost of larger models results in significantly better generated answers.
 
-Generation inference is performed using vLLM to improve execution efficiency and used the quantized models AWQ when they couldnt fit into the Kaggle's GPUs which are also optimized for vLLM.
-
-\textbf{TODO: Update the embedding benchmark using vLLM and report the final latency measurements.}
-
+Generation inference was performed using vLLM to improve execution efficiency. When the full-precision models did not fit in Kaggle's available GPU memory, we used AWQ-quantized versions, which are also well supported by vLLM.
 
 \section{The Evaluation Results: Application Quality and Run-Time Performance}
+\subsection{Retriever Benchmark}
+
+\subsubsection{Embedding Model Benchmark}
+
+Here we present the results of our first experiments comparing different embedding models for the retrieval stage. We compare them using the metrics described in Section 4.2.
+
+We evaluate the following models:
+\begin{itemize}
+    \item \textbf{BGE-small}: a small English embedding model used as a baseline.
+    \item \textbf{Qwen3-Embedding-0.6B}: a small multilingual embedding model.
+    \item \textbf{Harrier-0.6B}: a multilingual retrieval embedding model from Microsoft.
+    \item \textbf{Llama-Nemotron-Embed-1B-v2}: a 1B retrieval model from NVIDIA.
+    \item \textbf{PatEmbed-base}: a patent-specific embedding model.
+    \item \textbf{BGE-M3}: a larger multilingual embedding model.
+    \item \textbf{Qwen3-Embedding-4B}: a larger Qwen embedding model used to compare model size.
+\end{itemize}
+
+\textbf{TODO:} Add the benchmark results table once the experiment is completed.
+
+\textbf{TODO:} Add references for each embedding model.
+\subsubsection{Retrieval Pipeline Benchmark}
+
+We then compare several retrieval pipelines built from the strongest embedding models:
+
+\begin{itemize}
+    \item \textbf{Nemotron}: dense retrieval using Llama-Nemotron-Embed-1B-v2.
+    \item \textbf{Nemotron 3.5}: dense retrieval using Nemotron-3.5-Embed-1B.
+    \item \textbf{Qwen + ColBERT}: Qwen3-Embedding-0.6B retrieval followed by ColBERT reranking.
+    \item \textbf{Nemotron + ColBERT}: Nemotron retrieval followed by ColBERT reranking.
+    \item \textbf{Nemotron 3.5 + NVIDIA Reranker}: Nemotron 3.5 retrieval followed by the NVIDIA Nemotron reranker.
+    \item \textbf{Fusion}: reciprocal rank fusion of the Nemotron and Qwen retrieval results.
+\end{itemize}
+
+For reranking pipelines, the embedding model first retrieves the top 50 candidates, which are then reranked to obtain the final top 10 results.
+
+\textbf{TODO add table and diagram maybe}
 
 \subsection{Generation Benchmark}
 
+We found that the best retriever in terms of the trade-off between accuracy and inference time is Llama-Nemotron-Embed-1B-v2. We therefore use this retriever for the final RAG pipeline and compare the three Qwen3 models with the three prompting strategies.
+
+As mentioned in Section 4.3, we tested the following prompting strategies:
+
+\begin{itemize}
+    \item \textbf{Basic}: the model is asked to answer using only the retrieved patent documents and to cite the patent IDs used in its answer.
+
+    \item \textbf{Advanced}: the model first considers whether the retrieved patents are relevant to the query. If they are relevant, it answers using them and cites their IDs. Otherwise, it indicates that the patent data is not useful before answering.
+
+    \item \textbf{Threshold}: the retrieved patents are separated according to their similarity score. Documents with a score above $0.6$ are considered primary documents, scores between $0.3$ and $0.6$ are considered secondary documents, and documents below $0.3$ are not provided as patent context. When both primary and secondary documents are available, the model is instructed to give more importance to the primary documents.
+\end{itemize}
+
+For each strategy, we evaluate Qwen3-1.7B, Qwen3-8B, and Qwen3-14B on the same 400-query evaluation subset.
+
+\textbf{TODO:} Insert generation benchmark table.
+
+The results show that no single configuration performs best on every metric. The Advanced prompt generally improves patent identification and faithfulness, but its effect on negative-query rejection depends strongly on the model size. In particular, Qwen3-1.7B performs much better with the Advanced prompt, while the larger models already obtain strong results with the simpler Basic and Threshold strategies.
+
+The best patent identification accuracy is obtained by Qwen3-8B with the Advanced prompt ($0.9958$), while the highest Faithfulness score is obtained by Qwen3-14B with the Advanced prompt ($0.7928$).
 \textbf{TODO:}
 \begin{itemize}
     \item fixed retriever: Llama Nemotron Embed 1B v2;
