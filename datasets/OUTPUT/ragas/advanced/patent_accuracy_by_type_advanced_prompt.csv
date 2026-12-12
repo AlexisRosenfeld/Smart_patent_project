@@ -1,0 +1,10 @@
+model,query_type,patent_accuracy
+qwen3-1.7b,factoid,0.975
+qwen3-1.7b,features,1.0
+qwen3-1.7b,proposal,1.0
+qwen3-8b,factoid,0.9875
+qwen3-8b,features,1.0
+qwen3-8b,proposal,1.0
+qwen3-14b,factoid,0.975
+qwen3-14b,features,1.0
+qwen3-14b,proposal,1.0
