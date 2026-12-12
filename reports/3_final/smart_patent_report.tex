@@ -131,13 +131,13 @@ We compare whether larger embedding models systematically perform better, whethe
 
 The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
 
-To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models:
+To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models. Only the 14B model uses AWQ quantization.
 
 \begin{itemize}
 
     \item Qwen3-1.7B;
     \item Qwen3-8B;
-    \item Qwen3-14B.
+    \item Qwen3-14B-AWQ.
 \end{itemize}
 
 The same retrieval system and prompting strategies are used for each model. This allows us to study the trade-off between generation quality and inference cost while changing mainly the size of the generative model.
@@ -208,11 +208,11 @@ We created the evaluation datasets using several approaches:
 
     \item \textbf{Gemini Neon}: the patent dataset was provided to Gemini Neon, which was asked to generate an evaluation dataset covering the five query types described above.
 
-    \item \textbf{Qwen4-35B}: we used a similar approach with Qwen4-35B. The dataset was generated on Kaggle using two T4 GPUs.
+   \item \textbf{Qwen4-35B-Q4\_K\_M}: we also tested the newly released Qwen4 model. We used the \texttt{Q4\_K\_M} GGUF version with \texttt{llama.cpp} on Kaggle using two T4 GPUs.
 
-    \item \textbf{Qwen3-32B + Gemini Hydrogen}: Qwen3-32B was used to generate the three positive query types, while Gemini Hydrogen was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
+    \item \textbf{Qwen3-32B-AWQ + Gemini Hydrogen}: Qwen3-32B-AWQ was used to generate the three positive query types, while Gemini Hydrogen was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
 
-    \item \textbf{Qwen3-14B + Qwen3-32B + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B first generates a large number of positive queries. Qwen3-32B then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries.
+    \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B-AWQ first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries.
 
 \end{enumerate}
 
@@ -225,61 +225,92 @@ An important objective of the project is not only to maximize accuracy but also 
 
 For retrieval, we compare both accuracy and inference latency and select Llama-Nemotron-Embed-1B-v2 for the final RAG pipeline because it provides a strong accuracy-to-latency trade-off compared with the more expensive reranking configurations.
 
-For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B to investigate whether the additional computational cost of larger models results in significantly better generated answers.
+For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B-AWQ to investigate whether the additional computational cost of larger models results in significantly better generated answers.
 
-Generation inference is performed using vLLM to improve execution efficiency.
+Generation inference is performed using vLLM to improve execution efficiency and used the quantized models AWQ when they couldnt fit into the Kaggle's GPUs which are also optimized for vLLM.
 
 \textbf{TODO: Update the embedding benchmark using vLLM and report the final latency measurements.}
 
 
 \section{The Evaluation Results: Application Quality and Run-Time Performance}
 
-\subsection{Retriever Benchmark}
-
-We first evaluate retrieval independently from generation. We use the same patent corpus and four evaluation datasets to compare embedding-only retrieval, reranking of the top 50 candidates, and reciprocal rank fusion (RRF). Hit@1, Hit@5, and Hit@10 check whether a relevant patent appears within each cutoff. MRR@10 uses the first relevant rank, and nDCG@10 also rewards placing other relevant patents near the top. Accuracy uses positive queries. Mean latency uses all queries and covers query embedding, search, and reranking when used.
-
-\begin{table*}[t]
-\centering
-\caption{Retrieval results on the four evaluation datasets. Hit rates are percentages, and latency is the mean time per query in milliseconds.}
-\label{tab:embedding-results}
-\small
-\begin{tabular}{lrrrrrr}
-    \toprule
-    Pipeline & Hit@1 (\%) & Hit@5 (\%) & Hit@10 (\%) & MRR@10 & nDCG@10 & Latency (ms) \\
-    \midrule
-    Nemotron 3.5 + NVIDIA reranking & 94.3473 & 99.6698 & 99.7863 & 0.968207 & 0.975765 & 715.456197 \\
-    Nemotron 3.5 & 91.9386 & 99.0482 & 99.4949 & 0.952143 & 0.962975 & 36.210523 \\
-    Llama Nemotron 1B v2 & 91.8998 & 98.9899 & 99.6115 & 0.951797 & 0.963190 & 25.750875 \\
-    Nemotron + Qwen fusion (RRF) & 90.8897 & 98.9899 & 99.6698 & 0.945729 & 0.958672 & 77.384187 \\
-    Qwen 0.6B + ColBERT & 78.3411 & 92.8127 & 96.1538 & 0.848330 & 0.876148 & 299.947636 \\
-    Llama Nemotron 1B v2 + ColBERT & 78.2051 & 92.9681 & 96.0179 & 0.847098 & 0.874940 & 282.791522 \\
-    \bottomrule
-\end{tabular}
-\end{table*}
-
-\paragraph{Reranking.}
-Candidate Hit@50 ranged from 99.825\% to 99.942\%, so the main difficulty was ranking the relevant patent near the top. The NVIDIA reranker improved 4.124\% of ranks with a relevant candidate and worsened 1.459\%. With Llama Nemotron, ColBERT lowered proposal Hit@1 from 92.65\% to 61.90\%. In a targeted test on 30 proposal failures, raising the query cap from 32 to 64 tokens improved 21 ranks and raised Hit@1 from 0\% to 40\%. This suggests that truncation contributed to these failures. Mean reranking time rose from 259.33 to 733.04\,ms, so we kept the longer setting to this small test.
-
-\subsubsection{Retriever Selection}
-
-In Table~\ref{tab:embedding-results}, Nemotron 3.5 with NVIDIA reranking has the highest accuracy, with 94.35\% Hit@1 and 99.79\% Hit@10 at about 715\,ms per query. Llama Nemotron 1B v2 reaches 91.90\% Hit@1 and 99.61\% Hit@10 at about 26\,ms. The reranker gains about 2.45 percentage points at Hit@1 and takes about 28 times as long. We use \nolinkurl{nvidia/llama-nemotron-embed-1b-v2} in the final RAG pipeline because it gives the best accuracy and latency trade-off for our application among the tested configurations. We keep this retriever fixed in the generation experiments.
-
-
 \subsection{Generation Benchmark}
 
 \textbf{TODO:}
-
-This section will contain:
-
 \begin{itemize}
-
-    \item comparison of Qwen3-1.7B, Qwen3-8B, and Qwen3-14B;
-    \item comparison of the three RAG prompting strategies;
-    \item patent identification and negative-query rejection accuracy;
-    \item RAGAS evaluation;
-    \item end-to-end inference time.
+    \item fixed retriever: Llama Nemotron Embed 1B v2;
+    \item Qwen3-1.7B, Qwen3-8B, Qwen3-14B-AWQ;
+    \item Basic, Advanced, and Threshold prompting strategies;
+    \item patent identification accuracy;
+    \item Faithfulness and Answer Relevancy;
+    \item negative rejection, clean rejection, overreach, and false match;
+    \item generation and end-to-end inference time.
 \end{itemize}
 
+\begin{table*}[t]
+\centering
+\caption{Generation results for the three Qwen3 models and the three prompting strategies.}
+\label{tab:generation-results}
+\small
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrrrrr}
+\toprule
+Prompt & Model &
+Patent Acc. &
+Faithfulness &
+Answer Rel. &
+Neg. Rej. &
+Clean Rej. &
+Overreach &
+False Match \\
+\midrule
+
+Basic & Qwen3-1.7B &
+0.9167 & 0.7408 & 0.6606 & 0.8438 & 0.5750 & 0.2688 & 0.1563 \\
+
+Basic & Qwen3-8B &
+0.9792 & 0.7593 & 0.6973 & 0.9438 & 0.5813 & 0.3625 & 0.0563 \\
+
+Basic & Qwen3-14B &
+0.9792 & 0.7510 & 0.6417 & 0.9813 & 0.9188 & 0.0625 & 0.0188 \\
+
+\midrule
+
+Advanced & Qwen3-1.7B &
+0.9917 & 0.7484 & 0.4760 & 0.9938 & 0.9813 & 0.0125 & 0.0063 \\
+
+Advanced & Qwen3-8B &
+0.9958 & 0.7764 & 0.6502 & 0.8500 & 0.7250 & 0.1250 & 0.1500 \\
+
+Advanced & Qwen3-14B &
+0.9917 & 0.7928 & 0.6260 & 0.9125 & 0.9000 & 0.0125 & 0.0875 \\
+
+\midrule
+
+Threshold & Qwen3-1.7B &
+0.8917 & 0.7379 & 0.6758 & 0.8563 & 0.6625 & 0.1938 & 0.1438 \\
+
+Threshold & Qwen3-8B &
+0.9875 & 0.7164 & 0.6966 & 0.9375 & 0.6938 & 0.2438 & 0.0625 \\
+
+Threshold & Qwen3-14B &
+0.9792 & 0.7538 & 0.6510 & 0.9625 & 0.9125 & 0.0500 & 0.0375 \\
+
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\textbf{TODO: Results discussion keywords}
+\begin{itemize}
+    \item prompt comparison;
+    \item effect of model size;
+    \item Basic vs Advanced;
+    \item Threshold results;
+    \item negative-query behaviour;
+    \item Faithfulness / Answer Relevancy trade-off;
+    \item quality / inference-time trade-off.
+\end{itemize}
 
 \section{Conclusions and Future Directions}
 
@@ -296,7 +327,7 @@ They were used for:
 
     \item \textbf{Synthetic evaluation data}: to generate and filter the evaluation queries used in our experiments;
 
-    \item \textbf{Code assistance}: to accelerate code correction and debugging during the development process;
+    \item \textbf{Code assistance}: to accelerate code production, correction and debugging during the development process;
 
     \item \textbf{Writing assistance}: to improve English grammar, scientific writing, and the clarity of formulations. An example of such reformulation is presented in Figure~\ref{fig:reformulation-example}.
 
