@@ -1,0 +1,2 @@
+model,patent_accuracy,faithfulness,answer_relevancy,negative_rejection_accuracy,clean_rejection_accuracy,overreach_rate,false_match_rate
+qwen3-1.7b,0.9166666666666666,0.7407589762712635,0.6605925265235533,0.84375,0.575,0.26875,0.15625
