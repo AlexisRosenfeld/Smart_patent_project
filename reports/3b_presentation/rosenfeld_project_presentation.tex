@@ -1,0 +1,1149 @@
+
+\documentclass{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\usefonttheme{default}
+\title{Personalized Touchscreen 
+Keyboards for User Well-Being}
+\subtitle{\footnotesize Alexis Rosenfeld}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{threeparttable}
+\usepackage{hyperref}
+\usepackage{comment}
+\usepackage{tikz}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Early Prototype: Ergonomic Optimization}
+
+\begin{columns}[c]
+
+% LEFT COLUMN
+\begin{column}{0.45\textwidth}
+\centering
+
+\includegraphics[
+    width=\linewidth,
+    height=0.60\textheight,
+    keepaspectratio
+]{img/gb.png}
+
+\end{column}
+
+% RIGHT COLUMN
+\begin{column}{0.55\textwidth}
+
+\textbf{Our Approach: Mathematical Ergonomic Optimization}
+
+\vspace{0.3cm}
+
+\[
+C = \sum_{k \in K}
+d(k,f(k)) \cdot e_{f(k)} \cdot n_{f(k)} \cdot u_k
+\]
+
+\vspace{0.2cm}
+
+{\scriptsize
+\begin{itemize}
+\item $C$: Total ergonomic cost
+\item $K$: Set of keyboard keys
+\item $f(k)$: Finger assigned to key $k$
+\item $d(k,f(k))$: Finger-to-key distance
+\item $e_{f(k)}$: Finger-specific ergonomic coefficient
+\item $n_{f(k)}$: Number of assigned keys
+\item $u_k$: Key usage frequency
+\end{itemize}
+}
+
+\end{column}
+
+\end{columns}
+
+\vfill
+
+\begin{center}
+{\color{red}\textbf{Mathematically optimized, but not usable in practice.}}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{From Mathematical Optimization to User-Centered Research}
+
+\begin{columns}[c]
+
+% LEFT COLUMN
+\begin{column}{0.58\textwidth}
+
+\small
+
+\textbf{Putting Users at the Center}
+
+\vspace{0.2cm}
+
+\begin{itemize}
+\setlength{\itemsep}{0.2cm}
+\item What encourages or prevents users from adopting the prototype?
+\item Which features would make it more useful?
+\item How would users adapt it to their habits?
+\end{itemize}
+
+\vspace{0.35cm}
+
+\textbf{A New Methodological Approach}
+
+\vspace{0.15cm}
+
+Combining quantitative experiments with qualitative interviews to understand both
+\textbf{performance and user needs}.
+
+\vspace{0.3cm}
+
+{\scriptsize
+\textit{Inspired by social science research:}
+Quivy \& Van Campenhoudt (1995) \cite{quivy1995}
+}
+
+\end{column}
+
+% RIGHT COLUMN
+\begin{column}{0.40\textwidth}
+
+\centering
+
+\includegraphics[
+    width=0.95\linewidth,
+    keepaspectratio
+]{pres_intermediare_v2/img/daniel.png}
+
+\end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+
+
+
+\begin{frame}
+\frametitle{New Research Persona: Extending to Everyday Users}
+
+\begin{columns}[c]
+
+% LEFT COLUMN: PERSONA
+\begin{column}{0.52\textwidth}
+
+\textbf{Alexis, 25 — Computer Science Student}
+
+\vspace{0.3cm}
+
+\small
+\begin{itemize}
+\setlength{\itemsep}{0.25cm}
+
+\item \textbf{Background:} Computer science student passionate about music composition and stand-up comedy writing.
+
+\item \textbf{Needs:} Fast, accurate, and responsive computer interaction.
+
+\item \textbf{Frustrations:} Complex configurations and learning new layouts can outweigh their benefits.
+
+\item \textbf{Goal:} An intuitive tactile keyboard that improves typing performance without unnecessary complexity.
+
+\end{itemize}
+
+\end{column}
+
+% RIGHT COLUMN: RESEARCH EVOLUTION
+\begin{column}{0.45\textwidth}
+
+\centering
+
+{\color{red}\textbf{1. Broader Population}}
+
+\vspace{0.2cm}
+
+\small
+Moving beyond motor disabilities, with the hypothesis that some findings may also apply to users with disabilities.
+
+\vspace{0.7cm}
+
+{\color{red}\textbf{2. A New Research Perspective}}
+
+\vspace{0.2cm}
+
+\small
+From \textbf{``How can we optimize?''}
+
+\vspace{0.2cm}
+
+to \textbf{``What do users actually need?''}
+
+\vspace{0.2cm}
+
+Introducing qualitative methods to understand user experiences and preferences.
+
+\end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Quantitative Evaluation: Individual Regression}
+
+\textbf{One regression model per participant $j$}
+
+\[
+L_{ij} = \beta_{0j}
+       + \beta_{1j}P_{ij}
+       + \beta_{2j}T_{ij}
+       + \varepsilon_{ij}
+\]
+
+{\small
+$L_{ij}$: typing latency of observation $i$
+for participant $j$.
+}
+
+\vspace{0.3cm}
+
+\centering
+\small
+
+\begin{tabular}{lcccl}
+\toprule
+Condition & $T$ & $P$ & & Expected latency \\
+\midrule
+Physical keyboard
+    & 0 & 0 && $\beta_{0j}$ \\
+Standard tablet
+    & 1 & 0 && $\beta_{0j}+\beta_{2j}$ \\
+Personalized tablet
+    & 1 & 1 && $\beta_{0j}+\beta_{2j}+\beta_{1j}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4cm}
+
+\begin{columns}[T]
+
+\begin{column}{0.48\textwidth}
+
+\textbf{Why Linear Regression?}
+
+\begin{itemize}
+    \item Explicit dummy variables
+    \item Direct interpretation in ms
+    \item Direction and magnitude of each effect
+\end{itemize}
+
+\end{column}
+
+\begin{column}{0.48\textwidth}
+
+\textbf{Current Limitations}
+
+\begin{itemize}
+    \item One model per participant
+    \item No population-level estimate
+    \item Within-participant dependence
+\end{itemize}
+
+\end{column}
+
+\end{columns}
+
+\vfill
+
+\centering
+{\color{red}\textbf{
+Individual-level exploratory analysis
+}}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Experimental Design: Within-Subject Study}
+
+\centering
+
+\resizebox{0.90\textwidth}{!}{%
+\begin{tikzpicture}[
+    condition/.style={
+        draw=structure.fg!60,
+        fill=structure.fg!5,
+        rounded corners=4pt,
+        minimum width=3.35cm,
+        minimum height=2.8cm,
+        text width=3.1cm,
+        align=center,
+        inner sep=5pt
+    },
+    cohort/.style={
+        draw=structure.fg!60,
+        fill=structure.fg!12,
+        rounded corners=4pt,
+        minimum width=5.2cm,
+        minimum height=0.85cm,
+        align=center
+    },
+    connection/.style={
+        draw=structure.fg!70,
+        thick
+    }
+]
+
+% PARTICIPANTS
+
+\node[cohort] (participants) at (0,2.8) {
+    \textbf{\large 10 participants}\\
+    {\scriptsize Within-subject design}
+};
+
+% CONDITION 1
+
+\node[condition] (c1) at (-3.65,0) {
+    \textbf{Condition 1}\\[0.1cm]
+    \begin{tikzpicture}[scale=0.55]
+        \draw[rounded corners=2pt, thick]
+            (-0.85,0.3) rectangle (0.85,1.3);
+        \draw[thick] (0,0.3) -- (0,0.05);
+        \draw[thick] (-0.4,0.05) -- (0.4,0.05);
+        \draw[rounded corners=1pt]
+            (-1,-0.65) rectangle (1,-0.15);
+        \foreach \x in {-0.85,-0.6,...,0.9}{
+            \foreach \y in {-0.55,-0.35}{
+                \fill[structure.fg!65]
+                    (\x,\y) rectangle ++(0.16,0.13);
+            }
+        }
+    \end{tikzpicture}\\[0.1cm]
+    \textbf{Physical keyboard}\\
+    {\scriptsize Standard layout}
+};
+
+% CONDITION 2
+
+\node[condition] (c2) at (0,0) {
+    \textbf{Condition 2}\\[0.1cm]
+    \includegraphics[
+        width=2.65cm,
+        height=1.05cm,
+        keepaspectratio
+    ]{general/img/key_ipad_base.PNG}\\[0.1cm]
+    \textbf{Touchscreen keyboard}\\
+    {\scriptsize Standard layout}
+};
+
+% CONDITION 3
+
+\node[condition] (c3) at (3.65,0) {
+    \textbf{Condition 3}\\[0.1cm]
+    \includegraphics[
+        width=2.65cm,
+        height=1.05cm,
+        keepaspectratio
+    ]{general/img/key_ipad_carlo.PNG}\\[0.1cm]
+    \textbf{Touchscreen keyboard}\\
+    {\scriptsize Personalized layout}
+};
+
+% WITHIN-SUBJECT CONNECTIONS
+
+\coordinate (branch) at (0,2.0);
+
+\draw[connection]
+    (participants.south) -- (branch);
+
+\draw[connection,->]
+    (branch) -| (c1.north);
+
+\draw[connection,->]
+    (branch) -- (c2.north);
+
+\draw[connection,->]
+    (branch) -| (c3.north);
+
+% EFFECTS OF INTEREST
+
+\draw[connection]
+    (c1.south) -- ++(0,-0.25)
+    -| (c2.south);
+
+\node[anchor=north] at (-1.825,-1.75) {
+    \small\textcolor{red}{\textbf{Tablet effect}}
+};
+
+\node[anchor=north] at (1.825,-1.75) {
+    \small\textcolor{red}{\textbf{Personalization effect}}
+};
+
+\end{tikzpicture}%
+}
+
+\vspace{0.15cm}
+
+% EVALUATION METHODS
+
+\begin{columns}[T]
+
+\begin{column}{0.48\textwidth}
+    \centering
+    \small
+    \textbf{Quantitative Evaluation}\\[0.1cm]
+    Typing latency (ms)\\
+    Typing accuracy (\%)
+\end{column}
+
+\begin{column}{0.48\textwidth}
+    \centering
+    \small
+    \textbf{Qualitative Evaluation}\\[0.1cm]
+    Semi-structured interviews\\
+    User experience and needs
+\end{column}
+
+\end{columns}
+
+\vspace{0.1cm}
+
+\begin{block}{Research Objective}
+\footnotesize
+Assess the impact of interaction modality and keyboard
+personalization on typing performance and user experience.
+\end{block}
+
+\centering
+{\scriptsize\textit{Exploratory study -- Proof of concept}}
+
+\end{frame}
+
+
+
+
+
+
+
+
+\begin{frame}{Participants}
+
+\centering
+
+\resizebox{!}{0.78\textheight}{%
+\begin{tikzpicture}
+
+    \node at (-3.3,2.4) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/audrey_1.png}
+    };
+
+    \node at (0,3.1) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/carlo2.png}
+    };
+
+    \node at (3.3,2.4) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/didier_1.png}
+    };
+
+    \node at (0,0) {
+        \includegraphics[width=3.7cm,height=3cm,keepaspectratio]
+        {general/people_img/roxane1.png}
+    };
+
+    \node at (-3.3,-2.4) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/maman1.png}
+    };
+
+    \node at (0,-3.1) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/jordy1.png}
+    };
+
+    \node at (3.3,-2.4) {
+        \includegraphics[width=3.1cm,height=2.5cm,keepaspectratio]
+        {general/people_img/yvan2.png}
+    };
+
+\end{tikzpicture}%
+}
+
+\end{frame}
+
+
+\begin{frame}{Participants (2): During Military Free Time}
+
+\centering
+
+\vspace{0.1cm}
+
+% TOP: TWO MAIN PHOTOS
+\begin{columns}[c]
+
+% LEFT: GAB
+\begin{column}{0.49\textwidth}
+\centering
+\includegraphics[
+    width=\linewidth,
+    height=0.36\textheight,
+    keepaspectratio
+]{img/gab.jpg}
+\end{column}
+
+% RIGHT: DYLAN (ROTATED AND MIRRORED)
+\begin{column}{0.49\textwidth}
+\centering
+
+\reflectbox{%
+\includegraphics[
+    width=0.72\linewidth,
+    height=0.33\textheight,
+    keepaspectratio,
+    angle=-90
+]{img/Dylan1.png}%
+}
+
+\end{column}
+
+\end{columns}
+
+\vspace{0.25cm}
+
+% BOTTOM: DYLAN'S APPROVAL
+\includegraphics[
+    width=0.37\textwidth,
+    height=0.30\textheight,
+    keepaspectratio
+]{img/Dylan2.png}
+
+\vspace{0.1cm}
+
+{\scriptsize\textit{The Swiss Army: Mobilized for Inclusivity!}}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Experiment: From Standard to Personalized Layout}
+
+% ==================================================
+% PERSONALIZATION PROCESS
+% ==================================================
+
+\begin{columns}[c]
+
+    \begin{column}{0.38\textwidth}
+        \centering
+        \textbf{1. Standard Layout}
+
+        \vspace{0.2cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.27\textheight,
+            keepaspectratio
+        ]{general/img/key_ipad_base.PNG}
+    \end{column}
+
+    \begin{column}{0.20\textwidth}
+        \centering
+        {\small \textbf{Finger position}}
+
+        \vspace{0.1cm}
+
+        \includegraphics[
+            width=0.65\linewidth,
+            height=0.12\textheight,
+            keepaspectratio
+        ]{general/img/fingerprint.png}
+
+        \vspace{0.1cm}
+
+        {\Large $\longrightarrow$}
+
+    \end{column}
+
+    \begin{column}{0.38\textwidth}
+        \centering
+        \textbf{2. Personalized Layout}
+
+        \vspace{0.2cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.27\textheight,
+            keepaspectratio
+        ]{general/img/key_ipad_carlo.PNG}
+    \end{column}
+
+\end{columns}
+
+\vspace{0.2cm}
+\hrule
+\vspace{0.2cm}
+
+% ==================================================
+% EXPERIMENTAL SETUP
+% ==================================================
+
+\begin{columns}[c]
+
+    \begin{column}{0.72\textwidth}
+        \centering
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.43\textheight,
+            keepaspectratio
+        ]{general/img/eval_sys.png}
+
+        {\scriptsize Experimental setup}
+    \end{column}
+
+    \begin{column}{0.24\textwidth}
+        \centering
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.22\textheight,
+            keepaspectratio
+        ]{general/people_img/carlo2.png}
+
+        {\scriptsize Participant}
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+
+
+
+\begin{frame}
+
+\frametitle{Qualitative Evaluation: Semi-Structured Interviews}
+
+\vspace{0.2cm}
+
+\begin{center}
+\textbf{Interviews conducted after experimental conditions 1 and 3}
+\end{center}
+
+\vspace{0.4cm}
+
+\begin{enumerate}
+\setlength{\itemsep}{0.5cm}
+
+\item \textbf{Q1}
+
+What would encourage or prevent you from using this prototype as a computer input device?
+
+\item \textbf{Q2}
+
+What additional features would you like to see?
+
+\item \textbf{Q3}
+
+How much would you be willing to pay for this solution?
+
+\end{enumerate}
+
+\vfill
+
+\begin{center}
+\small
+\textit{Objective: Understand user perceptions, needs, and preferences beyond typing performance.}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Quantitative Results: The Tablet Effect}
+
+\begin{columns}[c]
+
+% LEFT COLUMN: CARLO'S EXPERIMENT
+\begin{column}{0.58\textwidth}
+\centering
+
+\textbf{Carlo's Experiment}
+
+\vspace{0.3cm}
+
+\includegraphics[
+    width=\linewidth,
+    height=0.62\textheight,
+    keepaspectratio
+]{general/img/exp_carlo.png}
+
+\vspace{0.2cm}
+
+{\scriptsize Carlo's typing latency across experimental conditions}
+
+\end{column}
+
+% RIGHT COLUMN: INTERPRETATION
+\begin{column}{0.40\textwidth}
+
+\textbf{Perturbation 1: Tablet Effect}
+
+\vspace{0.4cm}
+
+\begin{center}
+\small
+Physical Keyboard
+
+\vspace{0.2cm}
+
+$\Downarrow$
+
+\vspace{0.2cm}
+
+Touchscreen Keyboard
+\end{center}
+
+\vspace{0.4cm}
+
+\small
+\textbf{Carlo's Mean Latency}
+
+\vspace{0.2cm}
+
+\begin{itemize}
+    \item Computer: 438 ms
+    \item Tablet: 636 ms
+\end{itemize}
+
+\vspace{0.3cm}
+
+{\color{red}\textbf{+45\% typing latency}}
+
+\end{column}
+
+\end{columns}
+
+\vfill
+
+\begin{center}
+\small
+\textbf{Key Finding:} Changing the interaction modality can disrupt typing performance.
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Global results}
+
+\centering
+
+\textbf{Estimated effects on typing latency (ms)}
+
+\vspace{0.4cm}
+
+\begin{tabular}{lrrr}
+    \toprule
+    & Baseline & Tablet & Personalization \\
+    Participant & $\beta_0$ & $\beta_2$ & $\beta_1$ \\
+    \midrule
+
+    Carlo
+    & 438.40
+    & +197.99
+    & {\textbf{+933.89}$^{*}$} \\
+
+    Jordy
+    & 386.94
+    & {\textbf{+310.17}$^{*}$}
+    & -37.99 \\
+
+    Roxane
+    & 393.18
+    & +390.49
+    & {\textbf{+493.23}$^{*}$} \\
+
+    Valentina
+    & 318.44
+    & {\textbf{+477.97}$^{*}$}
+    & -108.37 \\
+
+    \bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+
+{\scriptsize
+$^{*}$ Statistically significant at the 5\% level
+under the individual regression model.
+}
+
+\vspace{0.4cm}
+
+\begin{block}{Tablet Effect}
+    Increased typing latency for all four participants.
+\end{block}
+
+\begin{block}{Personalization Effect}
+    Heterogeneous outcomes: two significant latency increases
+    and two non-significant reductions.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Ethnographic Insights: Two Personalization Strategies}
+
+\begin{columns}[T]
+
+    % Ergonomic customization
+    \begin{column}{0.48\textwidth}
+        \centering
+
+        \textbf{Ergonomic Customization}
+
+        \vspace{0.3cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.30\textheight,
+            keepaspectratio
+        ]{general/img/key_carlo.png}
+
+        \vspace{0.3cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.30\textheight,
+            keepaspectratio
+        ]{general/img/key_roxane.png}
+
+    \end{column}
+
+    % Strategic customization
+    \begin{column}{0.48\textwidth}
+        \centering
+
+        \textbf{Strategic Customization}
+
+        \vspace{0.3cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.30\textheight,
+            keepaspectratio
+        ]{general/img/key_yvan.png}
+
+        \vspace{0.3cm}
+
+        \includegraphics[
+            width=\linewidth,
+            height=0.30\textheight,
+            keepaspectratio
+        ]{general/img/key_jordy.png}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Qualitative Insights: Two Personalization Strategies}
+
+\begin{columns}[T]
+
+% LEFT COLUMN
+\begin{column}{0.49\textwidth}
+\centering
+
+\textbf{1. Efficiency-Oriented}
+
+\vspace{0.2cm}
+
+\small
+Preserving familiar layouts through targeted modifications.
+
+\vspace{0.4cm}
+
+{\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Participant & Effect (ms) & $p$-value \\
+\midrule
+Audrey & +4.15   & 0.967 \\
+Jordy  & -37.99  & 0.775 \\
+Yvan   & -147.09 & 0.102 \\
+\bottomrule
+\end{tabular}
+}
+
+\vspace{0.4cm}
+
+{\color{blue!70!black}\small
+No statistically significant
+personalization effects.
+}
+
+\end{column}
+
+% RIGHT COLUMN
+\begin{column}{0.49\textwidth}
+\centering
+
+\textbf{2. Ergonomics-Oriented}
+
+\vspace{0.2cm}
+
+\small
+Adapting key positions to finger morphology and comfort.
+
+\vspace{0.4cm}
+
+{\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Participant & Effect (ms) & $p$-value \\
+\midrule
+Carlo  & \textbf{+933.89} & $<0.001$ \\
+Roxane & \textbf{+493.23} & $<0.001$ \\
+\bottomrule
+\end{tabular}
+}
+
+\vspace{0.4cm}
+
+{\color{red}\small
+Statistically significant increases
+in typing latency for both participants.
+}
+
+\end{column}
+
+\end{columns}
+
+\vfill
+
+\begin{center}
+\small
+\textbf{Key Insight:}
+
+Preserving familiar keyboard arrangements may mitigate
+the short-term learning cost of personalization.
+
+\vspace{0.15cm}
+
+{\scriptsize
+Exploratory comparison; no statistical test between strategies.
+}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Main Findings from Ethnographic Interviews}
+
+\vspace{0.1cm}
+
+\begin{enumerate}
+\setlength{\itemsep}{0.4cm}
+
+\item \textbf{Lack of Physical Feedback}
+
+\small
+Users miss tactile feedback and rely more on visual feedback.
+\textit{(Jordy, Valentina)}
+
+\normalsize
+
+\item \textbf{The Learning Cost of Personalization}
+
+\small
+Familiar layouts remain easier to use, even when alternatives
+could be more efficient.
+\textit{(Yvan, Valentina)}
+
+\normalsize
+
+\item \textbf{Visual Perturbations: Colors and Layout}
+
+\small
+Changes in colors and visual organization may disrupt
+familiar typing habits and increase cognitive effort.
+
+\end{enumerate}
+
+\vfill
+
+\begin{center}
+{\color{red}\large\textbf{Less is More}}
+
+\vspace{0.15cm}
+
+{\color{red}\small
+A simpler, more familiar interface may offer better usability.
+}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Future Extensions: Long-Term User Adaptation}
+
+\begin{columns}[c]
+
+% LEFT COLUMN
+\begin{column}{0.58\textwidth}
+
+\textbf{The Research Continues!}
+
+\vspace{0.3cm}
+
+\small
+We have found motivated users interested in continuing the experiments!
+
+\vspace{0.4cm}
+
+\textbf{Next Steps}
+
+\vspace{0.2cm}
+
+\begin{itemize}
+\setlength{\itemsep}{0.35cm}
+
+\item \textbf{Long-Term Effects:}
+Evaluate typing performance after extended use.
+
+\item \textbf{User Adaptation:}
+Understand how users learn and become familiar with personalized layouts.
+
+\item \textbf{Iterative Personalization:}
+Allow users to progressively refine their keyboard configurations.
+
+\end{itemize}
+
+\end{column}
+
+% RIGHT COLUMN
+\begin{column}{0.40\textwidth}
+\centering
+
+\includegraphics[
+    width=0.95\linewidth,
+    height=0.60\textheight,
+    keepaspectratio,
+    angle=-90
+]{general/img/marek.png}
+
+\end{column}
+
+\end{columns}
+
+\vfill
+
+\begin{center}
+{\color{red}\textbf{Can personalization become beneficial over time?}}
+\end{center}
+
+\end{frame}
+
+
+
+
+\begin{comment}
+\begin{frame}
+\frametitle{Inspiration: Timothée Duran's UX Thesis}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/Tim_2.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/Tim_1.png}
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}
+\frametitle{Inspiration: Lorenzo Leonnini's Keyboard}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/Lor_2.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{img/Lor_1.png}
+\end{column}
+\end{columns}
+\end{frame}
+\end{comment}
+
+\begin{frame}[allowframebreaks]
+\frametitle{References}
+\begin{thebibliography}{9}
+\bibitem{martins2025}
+V. Martins et al.,
+\textit{A Human-Sensitive Controller: Adapting to Human Ergonomics and Physical Constraints via Reinforcement Learning},
+arXiv:2504.10102, 2025.
+\bibitem{todi2021}
+K. Todi et al.,
+\textit{Adapting User Interfaces with Model-Based Reinforcement Learning},
+CHI, 2021.
+\bibitem{jobs1997}
+S. Jobs,
+\textit{Worldwide Developers Conference (WWDC) Q\&A},
+Apple, 1997.
+\bibitem{duran2022}
+T. Duran,
+\textit{Making Maps Accessible to the Blind and Visually Impaired},
+Master's Thesis, EPFL, 2022.
+\bibitem{fitts1954}
+P. M. Fitts,
+\textit{The Information Capacity of the Human Motor System in Controlling the Amplitude of Movement},
+Journal of Experimental Psychology, 47(6), 381--391, 1954.
+\bibitem{vianeo2026}
+Vianeo,
+\textit{Journée du Club Vianeo 2026, à Paris : Identifier les obstacles à l'innovation pour mieux les lever},
+YouTube, 2026.
+
+
+\bibitem[Quivy and Van Campenhoudt(1995)]{quivy1995}
+R. Quivy and L. Van Campenhoudt,
+\textit{Manuel de recherche en sciences sociales},
+Dunod, Paris, France, 1995.
+
+\end{thebibliography}
+\end{frame}
+
+
+
+
+\end{document}

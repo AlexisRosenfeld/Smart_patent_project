@@ -1,0 +1,25 @@
+{
+  "pages": 10,
+  "page_size": "4:3, original Beamer dimensions",
+  "rendered_and_visually_inspected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "latex_overfull_boxes": 0,
+  "timing_seconds": 600,
+  "original_template_copy_identical": true,
+  "source_hashes_verified": 14,
+  "retrieval_aggregates_checked_against_query_level_rows": true,
+  "limitations": [
+    "No Gargas score export available; slide 8 is an explicit ID-mention diagnostic.",
+    "No measured latency or cost benchmark."
+  ]
+}

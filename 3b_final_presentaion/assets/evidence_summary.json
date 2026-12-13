@@ -1,0 +1,74 @@
+{
+  "macro_averaging": "unweighted arithmetic mean over the four evaluation sets; positive queries only",
+  "macro_results": [
+    {
+      "model": "patembed-base",
+      "hit@1": 53.92971358821439,
+      "hit@5": 74.65760064208216,
+      "hit@10": 80.08904156321857
+    },
+    {
+      "model": "bge-small",
+      "hit@1": 75.55868435304285,
+      "hit@5": 91.16382617630144,
+      "hit@10": 94.08746806735432
+    },
+    {
+      "model": "bge-m3",
+      "hit@1": 83.0835481361731,
+      "hit@5": 95.84993108151063,
+      "hit@10": 97.37160347715495
+    },
+    {
+      "model": "harrier-0.6b",
+      "hit@1": 87.77173482736664,
+      "hit@5": 97.94416864002207,
+      "hit@10": 98.80331140707187
+    },
+    {
+      "model": "qwen3-embedding-0.6b",
+      "hit@1": 89.69842242535468,
+      "hit@5": 98.24434011034451,
+      "hit@10": 99.11901735795882
+    },
+    {
+      "model": "qwen3-embedding-4b",
+      "hit@1": 89.86365176995305,
+      "hit@5": 98.31515691252517,
+      "hit@10": 99.24494609426945
+    },
+    {
+      "model": "nemotron-embed-1b-v2",
+      "hit@1": 91.42111409969988,
+      "hit@5": 99.21484393434365,
+      "hit@10": 99.62183036100105
+    }
+  ],
+  "query_counts": {
+    "proposal": 1714,
+    "features": 1724,
+    "factoid": 1710,
+    "negative_related": 655,
+    "negative_unrelated": 655
+  },
+  "set_counts": {
+    "Gemini_Neon": 1200,
+    "Qwen3_14B": 836,
+    "Qwen4_35B": 1191,
+    "Qwen32B_Gemini": 3231
+  },
+  "threshold_context_removal": {
+    "negative_related": {
+      "n": 80,
+      "all_context_removed": 0
+    },
+    "negative_unrelated": {
+      "n": 80,
+      "all_context_removed": 64
+    }
+  },
+  "diagnostic_definition": "An answer contains at least one EP patent identifier matching EP[- ]?(seven digits). This is not faithfulness, correctness or a validated abstention score.",
+  "aligned_answer_queries": 400,
+  "answer_generations": 3600,
+  "gargas": "No implementation or score export found in supplied repository. No Gargas score inferred."
+}

@@ -1,0 +1,383 @@
+
+\documentclass[usepdftitle=false]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\usefonttheme{default}
+\title{Empowering Neuchâtel's Watchmaking Innovators with RAG-Based Patent Search }
+
+
+
+
+\author{
+\begin{tabular}{c}
+Alexis Rosenfeld \\
+\small\texttt{alexis.rosenfeld@unine.ch} \\[0.3cm]
+Boris Verdecia Echarte \\
+\small\texttt{boris.verdecia@unine.ch} \\[0.3cm]
+Loris Moro Palma \\
+\small\texttt{loris.moro@unine.ch}
+\end{tabular}
+}
+
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{threeparttable}
+\usepackage{hyperref}
+\usepackage{comment}
+\usepackage{tikz}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{sqlstyle}{
+    language=SQL,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    stringstyle=\color{orange!80!black},
+    commentstyle=\color{gray},
+    identifierstyle=\color{black},
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\fontsize{6.5}{7.5}\selectfont,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    stringstyle=\color{orange!80!black},
+    commentstyle=\color{green!45!black}\itshape,
+    identifierstyle=\color{black},
+    emph={HuggingFaceEmbeddings,FAISS},
+    emphstyle=\color{violet}\bfseries,
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    backgroundcolor=\color{gray!5},
+    xleftmargin=3pt,
+    xrightmargin=3pt
+}
+
+
+% Final presentation: 10 slides / 10 minutes. All claims traceable in notes.
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\definecolor{navy}{HTML}{343466}
+\definecolor{teal}{HTML}{167B7E}
+\definecolor{rust}{HTML}{B6583D}
+\definecolor{lavender}{HTML}{D6D6EE}
+\definecolor{muted}{HTML}{606477}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{bg=lavender,fg=navy}
+\setbeamercolor{title}{bg=lavender,fg=navy}
+\setbeamercolor{block title}{fg=navy,bg=lavender!55}
+\setbeamercolor{block body}{bg=lavender!14}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\scriptsize Smart Patent\hspace{.4cm}\insertframenumber/10}\hspace{.35cm}\vspace{.18cm}}
+\setbeamerfont{frametitle}{size=\large}
+\setbeameroption{hide notes}
+\newcommand{\src}[1]{\vfill{\fontsize{6}{7}\selectfont\color{muted}#1\par}}
+\newcommand{\sub}[1]{{\small\color{muted}#1\par}\vspace{.14cm}}
+\newcommand{\trail}[1]{{\fontsize{7}{8}\selectfont\color{muted}Corpus\enspace$\rightarrow$\enspace Evaluation set\enspace$\rightarrow$\enspace Retrieval\enspace$\rightarrow$\enspace Generation\hfill\textcolor{teal}{#1}\par}\vspace{.2cm}}
+\tikzset{box/.style={draw=navy!35,fill=lavender!30,rounded corners=2pt,align=center,inner sep=7pt,font=\footnotesize},arrow/.style={-{Stealth[length=2mm]},thick,navy!75},lbl/.style={font=\scriptsize,text=muted,align=center}}
+\title{Smart Patent}
+\subtitle{RAG for watchmaking innovation}
+\author{Alexis Rosenfeld, Boris Verdecia Echarte, Loris Moro Palma}
+\date{Final project presentation}
+\hypersetup{pdftitle={Smart Patent: RAG for watchmaking innovation},pdfauthor={Alexis Rosenfeld, Boris Verdecia Echarte, Loris Moro Palma}}
+\begin{document}
+
+% 1 -- 50 seconds
+\begin{frame}{Can RAG help innovators find relevant patents?}
+\vspace{.15cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.60\textwidth}
+{\Large\color{navy}Smart Patent}\par
+\vspace{.15cm}
+{\large RAG for watchmaking innovation}\par
+\vspace{.45cm}
+\textbf{An engineer has an idea.}\par
+\vspace{.12cm}
+Which existing inventions are close?\par
+Which documents support the answer?\par
+\vspace{.45cm}
+{\color{teal}\textbf{Our test: retrieve the evidence,\protect\\ then examine the answer.}}
+\end{column}
+\begin{column}{.35\textwidth}
+\centering
+\begin{tikzpicture}[scale=.85]
+\draw[fill=lavender!35,draw=navy!40,rounded corners=5pt] (-.48,-2) rectangle (.48,2);
+\draw[fill=white,line width=2pt,draw=navy] (0,0) circle (1.15);
+\foreach \a in {0,30,...,330}{\draw[navy] (\a:.92)--(\a:1.03);}
+\draw[line width=2pt,navy] (0,.67)--(0,0)--(.54,-.28);
+\fill[teal] (0,0) circle (.07);
+\draw[fill=white,draw=navy,line width=1.5pt] (.85,-.75) circle (.55);
+\draw[line width=4pt,navy] (1.22,-1.16)--(1.65,-1.65);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{.45cm}
+{\scriptsize Alexis Rosenfeld\quad Boris Verdecia Echarte\quad Loris Moro Palma\par
+University of Neuchâtel}
+\src{Application: regional watchmaking innovation and patent search. Source: team proposal and final-report draft.}
+\note{50 seconds. Open with an engineer describing an invention in everyday technical language. We investigate whether a compact, domain-focused RAG system can connect that idea to inspectable patent evidence. This is a research assistant prototype, not a validated patentability assessment. Sources: reports/1_proposal/smart_patent_porposal.tex; reports/3_final/smart_patent_report.tex.}
+\end{frame}
+
+% 2 -- 55 seconds
+\begin{frame}{One pipeline, two evaluation questions}
+\sub{Can we find the source patent? Can we use it responsibly?}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=2.2cm] (c) at (0,2.2) {\textbf{Patent corpus}\\Title + abstract};
+\node[box,text width=2.25cm] (r) at (3.6,2.2) {\textbf{Retrieval}\\Embeddings + FAISS};
+\node[box,text width=2.2cm] (g) at (7.2,2.2) {\textbf{Generation}\\Qwen3 + citations};
+\draw[arrow] (c)--node[lbl,above]{index}(r);
+\draw[arrow] (r)--node[lbl,above]{top 5}(g);
+\node[box,fill=teal!10,draw=teal,text width=2.2cm] (q) at (0,0) {\textbf{Synthetic queries}\\Positives + negatives};
+\node[box,fill=teal!10,draw=teal,text width=2.25cm] (er) at (3.6,0) {\textbf{Retrieval metrics}\\Hit@k, MRR, nDCG};
+\node[box,fill=teal!10,draw=teal,text width=2.2cm] (eg) at (7.2,0) {\textbf{Answer analysis}\\Prompts, size, thresholds};
+\draw[arrow] (c)--node[lbl,left]{LLM}(q);
+\draw[arrow] (q)--node[lbl,above]{IDs}(er);
+\draw[arrow] (r)--(er);
+\draw[arrow] (g)--(eg);
+\draw[arrow,dashed] (er)--(eg);
+\end{tikzpicture}
+\vspace{.35cm}
+\begin{block}{What the experiments separate}
+\centering\small Finding a relevant document $\neq$ producing a grounded answer
+\end{block}
+\src{Sources: embedding benchmark and RAG pipeline notebooks. Diagram summarizes the implemented workflow.}
+\note{55 seconds. The upper path is the application. The lower path is our experimental design. Synthetic queries carry expected patent IDs, which let us test retrieval independently of the language model. Then we inspect generated answers on a shared sample. No Gargas implementation or score export was found in the supplied repository. The prototype notebook references Ragas but its judge run is interrupted; do not claim completed Ragas or Gargas scoring. Sources: src/embedding_retrieval_benchmark_colab.ipynb; src/rag_pipeline.ipynb; src/rag/tests/patent_rag_test.ipynb, cells 33--40.}
+\end{frame}
+
+% 3 -- 55 seconds
+\begin{frame}{Build a focused corpus and several test sets}
+\trail{Dataset construction}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=2.3cm] (a) at (0,1.7) {Google Patents\\{\Large\textbf{3,062}}\\publications};
+\node[box,text width=2.3cm] (b) at (3.65,1.7) {Normalize IDs\\{\Large\textbf{2,923}}\\documents};
+\node[box,text width=2.2cm] (c) at (7.25,1.7) {Generate queries\\{\Large\textbf{4}}\\test-set origins};
+\draw[arrow] (a)--(b);\draw[arrow] (b)--(c);
+\node[lbl,text width=2.9cm] at (0,.2) {European patents\\CPC G04, since 2015\\English abstracts};
+\node[lbl,text width=2.9cm] at (3.65,.2) {Strip ID suffixes\\Keep the longest\\text per ID};
+\node[lbl,text width=2.7cm] at (7.25,.2) {Qwen32B + Gemini\\Qwen14B, Qwen4, Gemini};
+\end{tikzpicture}
+\vspace{.3cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.52\textwidth}
+\begin{block}{Critique where implemented}
+\small Groundedness, relevance, standalone quality\\[3pt]
+Keep queries scoring $\geq4/5$ on all three.
+\end{block}
+\end{column}
+\begin{column}{.43\textwidth}
+\vspace{.2cm}
+{\Large\color{teal}6,458}\quad evaluation queries\par
+\vspace{.22cm}
+\small Different generators broaden the test.\\They do not replace expert validation.
+\end{column}
+\end{columns}
+\src{Sources: patent corpus, consolidated evaluation set, generation/critique notebooks and original collection SQL.}
+\note{55 seconds. The corpus contains abstracts rather than full claims. The notebook outputs confirm 2,923 retrieval documents. Normalization groups publication variants, not necessarily patent families. The consolidated evaluation contains 3,231 Qwen32B/Gemini queries, 1,200 Gemini queries, 1,191 Qwen4 queries and 836 Qwen14B queries. The three-criterion critic applies to the documented critique branch, not automatically to every dataset. The four sources are not proven statistically independent. Sources: datasets/patent.json; datasets/retriever_eval/eval_queries_clean.csv; src/rag/eval_sets/retrieval-critique-qwen32b-kaggle-csv-final.ipynb; reports/2_intermediate/intermediate_presentation.tex, Data Acquisition.}
+\end{frame}
+
+% 4 -- 65 seconds
+\begin{frame}{Test different ways of describing an invention}
+\trail{Evaluation set}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=2.25cm] (p) at (0,1.0) {\textbf{One source patent}\\Jumping-disc watch\\\scriptsize EP-4724864};
+\node[box,text width=6.4cm,anchor=west] (q1) at (2.15,2.25) {\textbf{Proposal}\quad ``A display that resists accidental jumps.''};
+\node[box,text width=6.4cm,anchor=west] (q2) at (2.15,1.0) {\textbf{Features}\quad Jumping disc, locking lever, re-locking};
+\node[box,text width=6.4cm,anchor=west] (q3) at (2.15,-.25) {\textbf{Factoid}\quad How does the lever prevent a second jump?};
+\draw[arrow] (p.east)--++(.35,0)|-(q1.west);
+\draw[arrow] (p.east)--(q2.west);
+\draw[arrow] (p.east)--++(.35,0)|-(q3.west);
+\end{tikzpicture}
+\vspace{.25cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+{\color{teal}\textbf{5,148 positives}}\par
+\small Retrieve at least one accepted ID.\\Alternative formulations share a source.
+\end{column}
+\begin{column}{.48\textwidth}
+{\color{rust}\textbf{1,310 negatives}}\par
+\small 655 related + 655 unrelated.\\Expected label: no matching patent.
+\end{column}
+\end{columns}
+\src{Examples shortened from Qwen4 queries for EP-4724864-A1. Counts: consolidated evaluation CSV. Negative labels need validation.}
+\note{65 seconds. The three formulations shown are explicitly shortened paraphrases of real dataset rows, not new experimental queries. All point back to EP-4724864. Positives can have several acceptable IDs because of duplicate descriptions. The exact counts are 1,714 proposals, 1,724 feature descriptions and 1,710 factoids. Related negatives are the important stress test: they resemble the domain but are labeled as absent from this corpus. Qwen4's notebook explicitly calls them candidate negatives requiring validation. Sources: datasets/Qwen4_35B/qwen4_evaluation_queries.csv; datasets/retriever_eval/eval_queries_clean.csv; datasets/description.md.}
+\end{frame}
+
+% 5 -- 65 seconds
+\begin{frame}{A domain label does not guarantee better retrieval}
+\trail{Retrieval evaluation}
+\sub{7 embedding models, same corpus, inputs capped at 512 tokens}
+\centering
+\resizebox{\textwidth}{!}{\input{assets/retrieval_chart.tex}}
+\vspace{-.12cm}
+{\small\color{navy}Qwen3 0.6B and 4B are nearly tied. PatEmbed trails here.}
+\src{Source: archived embedding results. Unweighted mean across four test sets, positives only. No fine-tuning in this comparison.}
+\note{65 seconds. Each test set has equal weight in these macro averages. Nemotron achieves 91.4 percent Hit@1, Qwen3 4B 89.9, Qwen3 0.6B 89.7, Harrier 87.8, BGE M3 83.1, BGE small 75.6 and PatEmbed 53.9. This is a finding about the tested configuration, not a universal ranking. PatEmbed exposes task-specific prompts in the notebook output; a tailored configuration could change its results. The benchmark applies encode_query/encode_document but no per-model task optimization. We did not measure statistical significance. Source: datasets/OUTPUT/embedding_benchmark_results/embedding_accuracy_overall.csv. Calculations: build_evidence.py; assets/retrieval_macro.csv.}
+\end{frame}
+
+% 6 -- 65 seconds
+\begin{frame}{Top 5 gives the generator much better coverage}
+\trail{Retrieval evaluation}
+\sub{Nemotron 1B: the expected patent appears in the shortlist}
+\centering
+\resizebox{\textwidth}{!}{\input{assets/topk_chart.tex}}
+\vspace{-.1cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.47\textwidth}
+\centering{\Large\color{teal}99.2\%}\quad\small mean Hit@5
+\end{column}
+\begin{column}{.49\textwidth}
+\small More coverage also means more distractors in the prompt.
+\end{column}
+\end{columns}
+\src{Source: archived embedding results, positives only. 99.2\% is the equal-weight mean across sets. Negatives are excluded.}
+\note{65 seconds. Hit@k equals one if any accepted patent ID is in the first k results. The top-5 rates are 99.8 percent for Gemini, 98.5 for Qwen32B/Gemini, 99.0 for Qwen14B and 99.6 for Qwen4. The exact macro mean is 99.2148 percent. Synthetic source recovery is easier to define than exhaustive prior-art relevance; it is not a real-world recall estimate over all patents. A retriever still returns documents for negative queries. This motivates testing the generator and the handling of irrelevant context separately. Source: embedding_accuracy_overall.csv and score_positive_query in src/embedding_retrieval_benchmark_colab.ipynb.}
+\end{frame}
+
+% 7 -- 70 seconds
+\begin{frame}{Compare nine RAG configurations on shared queries}
+\trail{Global RAG evaluation}
+\sub{400 aligned queries: 240 positives and 160 negatives}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.57\textwidth}
+\begin{block}{Three context strategies}
+\small
+\textbf{Basic}\quad Top 5 + cite the documents\\[6pt]
+\textbf{Advanced}\quad Add a relevance decision\\and an explicit fallback sentence\\[6pt]
+\textbf{Threshold}\quad Prioritize by cosine score
+\end{block}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[rust!20] (0,0) rectangle (1.6,.35);
+\fill[lavender] (1.6,0) rectangle (3.2,.35);
+\fill[teal!55] (3.2,0) rectangle (4.8,.35);
+\node[lbl] at (.8,-.35) {discard\\$s\leq0.3$};
+\node[lbl] at (2.4,-.35) {secondary\\$0.3<s\leq0.6$};
+\node[lbl] at (4,-.35) {primary\\$s>0.6$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.38\textwidth}
+\begin{block}{Three generators}
+\centering\large Qwen3\\[7pt]
+1.7B\\[5pt]8B\\[5pt]14B-AWQ
+\end{block}
+\centering{\Large\color{teal}3,600}\par
+\small saved answers
+\end{column}
+\end{columns}
+\vspace{.3cm}
+{\small\color{rust}No context in the threshold variant triggers a general answer.}
+\src{Sources: RAG pipeline and three answer CSVs. Gargas score exports are unavailable in the supplied repository.}
+\note{70 seconds. We align all three files by eval_set, query_type, query and patent_id. Each has 400 distinct keys, and the sets match exactly. There are 20 sampled queries for each of four sets and five types, seed 42. The generator comparison spans 1.7B to 14B locally, not proprietary frontier LLMs. The advanced prompt explicitly allows a normal answer when patents are irrelevant. The threshold implementation drops low-similarity documents but falls back to general knowledge when no documents remain, so it is not a strict abstention policy. Gargas results are absent and no answer-quality score is inferred from these files. Sources: src/rag_pipeline.ipynb, cells 14,16,20,28,32,36,43; datasets/answers/*.csv.}
+\end{frame}
+
+% 8 -- 80 seconds
+\begin{frame}{Negative queries expose prompt sensitivity}
+\trail{Global RAG evaluation}
+\sub{Answers mentioning an EP patent ID on queries labeled negative}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\centering\textbf{Related negatives}\par
+{\scriptsize 80 queries per configuration}\par\vspace{.16cm}
+\input{assets/negative_related_heatmap.tex}
+\end{column}
+\begin{column}{.49\textwidth}
+\centering\textbf{Unrelated negatives}\par
+{\scriptsize 80 queries per configuration}\par\vspace{.16cm}
+\input{assets/negative_unrelated_heatmap.tex}
+\end{column}
+\end{columns}
+\vspace{.15cm}
+\small Thresholding removes all context for \textbf{64/80 unrelated} queries,\\
+but for \textbf{0/80 related} queries.
+\vspace{.05cm}
+\begin{block}{A diagnostic, not a quality score}
+\footnotesize An ID mention can accompany a refusal.\\This is not a measure of hallucination or correctness.
+\end{block}
+\src{Source: archived answer CSVs, deterministic ID matching. Negative labels are unverified.}
+\note{80 seconds. Darker cells mean more answers contain an EP ID. For unrelated negatives, basic 8B mentions IDs in 54/80 answers, versus 11/80 with advanced and 14/80 with thresholds. Related negatives remain harder to separate by similarity: none lose all context at 0.3. Larger models mention fewer IDs in this diagnostic, but this does not establish superior groundedness. An answer may cite a patent only to explain its irrelevance. Another failure appears in the advanced 1.7B run: the exact fallback phrase occurs in 95/240 positive answers; inspect the text before interpreting this as rejection because some answers contain both citations and fallback. These are post-hoc, reproducible diagnostics, not Gargas/Ragas metrics. Source: datasets/answers/*.csv; build_evidence.py; assets/answer_diagnostics.csv.}
+\end{frame}
+
+% 9 -- 50 seconds
+\begin{frame}{Modular experiments expose practical trade-offs}
+\sub{The same JSON/CSV artifacts connect distinct GPU workflows}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=2.2cm] (a) at (0,1.1) {\textbf{Colab}\\Embedding benchmark\\\scriptsize One model at a time};
+\node[box,fill=teal!10,text width=2.15cm] (b) at (3.6,1.1) {\textbf{Shared artifacts}\\Corpus, queries,\\answers, metrics};
+\node[box,text width=2.3cm] (c) at (7.2,1.1) {\textbf{Kaggle}\\Generation with vLLM\\\scriptsize 2 T4 GPUs, 16 GB each};
+\draw[arrow] (a)--(b);\draw[arrow] (b)--(c);
+\end{tikzpicture}
+\vspace{.35cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+\begin{block}{Retrieval size}
+\small Qwen3: 0.6B $\rightarrow$ 4B\\[4pt]
+\textbf{+0.17 pp} mean Hit@1\\[4pt]
+More parameters brought little gain here.
+\end{block}
+\end{column}
+\begin{column}{.48\textwidth}
+\begin{block}{Generation resources}
+\small 14B-AWQ and two-GPU splitting\\[4pt]
+3,072-token context, 256-token output\\[4pt]
+Quantization helps fit the configured run.
+\end{block}
+\end{column}
+\end{columns}
+\src{Sources: notebook configurations and archived retrieval results. No controlled latency, energy or monetary-cost benchmark available.}
+\note{50 seconds. The experiments exchange files rather than depending on one deployment stack. vLLM uses tensor_parallel_size=2 and float16, with a quantized 14B model; Qwen4 dataset generation uses llama.cpp with Q4_K_M. These are implementation choices, not measured speedups. The 0.17 percentage-point retrieval difference is 89.86365 minus 89.69842, using equal-weight means. We cannot quantify cost savings without latency and billing measurements. The generator context limit also constrains how much evidence top 5 can include. Sources: src/rag_pipeline.ipynb, generate_with_vllm and call; src/rag/eval_sets/qwen4b-35b-evalset-llamacpp-kaggle.ipynb; embedding_accuracy_overall.csv.}
+\end{frame}
+
+% 10 -- 45 seconds
+\begin{frame}{RAG is promising for evidence-led patent search}
+\vspace{.2cm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=2.15cm] (q) at (0,0) {An innovator's\\\textbf{idea}};
+\node[box,fill=teal!12,draw=teal,text width=2.15cm] (r) at (3.6,0) {An inspectable\\\textbf{patent shortlist}};
+\node[box,text width=2.15cm] (h) at (7.2,0) {Expert review\\\textbf{of the evidence}};
+\draw[arrow] (q)--(r);\draw[arrow] (r)--(h);
+\end{tikzpicture}
+\vspace{.5cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+{\color{teal}\textbf{What our results support}}\par
+\vspace{.18cm}
+\small Strong synthetic source recovery.\\[6pt]
+Citations make retrieved evidence inspectable.\\[6pt]
+Compact retrievers can be competitive.
+\end{column}
+\begin{column}{.48\textwidth}
+{\color{rust}\textbf{What deployment still needs}}\par
+\vspace{.18cm}
+\small Expert-labeled real queries.\\[6pt]
+Validated answer scoring and abstention.\\[6pt]
+Full-claim review and measured latency.
+\end{column}
+\end{columns}
+\vspace{.45cm}
+{\large\color{navy}The next step: a pilot with patent researchers}
+\src{Conclusions limited to the supplied corpus and experiments. No validated legal assessment or production-performance claim.}
+\note{45 seconds. End on the application: the strongest evidence supports a useful shortlist that a researcher can inspect. The experiments also show why retrieval coverage alone is insufficient. A next pilot should collect genuine innovation queries, validate negative labels, judge answer grounding with experts and measure the quality/latency trade-off. Do not claim that RAG beats a frontier model or a no-RAG baseline quantitatively; those comparisons are not available as completed controlled experiments. Total planned speaking time: 600 seconds. Sources: evidence cited on slides 3--9.}
+\end{frame}
+\end{document}

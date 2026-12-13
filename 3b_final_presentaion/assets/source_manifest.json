@@ -1,0 +1,16 @@
+{
+  "src/rag_pipeline.ipynb": "29368373118ce3ece6fdaf52b13ba0498d5c726722b53ec2eb1a90e43f8461e9",
+  "src/embedding_retrieval_benchmark_colab.ipynb": "0ef964638a673efee190919b23242605490910fef069516d3328e4162508e52f",
+  "src/rag/tests/patent_rag_test.ipynb": "29e0b8ae848d32f51548ab98a2b57a28c806e3d58344276bdf1fe2f2e44a99a2",
+  "reports/2_intermediate/intermediate_presentation.tex": "7d44d2a746d12b5c672eca9051f700b20e2fca5f67f8b621d9e5775e9f602fd3",
+  "reports/3_final/smart_patent_report.tex": "0d80ee6e102f0bd0eda6d69197472aa19d1ac6677cea14352fd030b1bf178714",
+  "datasets/patent.json": "84d232acbb58a4e3c7d8fdc020335e036535804f4828d9b517207041d0c5cc64",
+  "datasets/retriever_eval/eval_queries_clean.csv": "66a47d92c46d328c506608e5b9645244ca07815b8e45f0b56fd8e9d761653e1d",
+  "datasets/OUTPUT/embedding_benchmark_results/embedding_accuracy_overall.csv": "ce1ac440fd089cab27b8d96beb39e5620fabe02071fae104a32afc719b121e3b",
+  "datasets/OUTPUT/embedding_benchmark_results/embedding_negative_scores.csv": "9c1ee0ee87ba997049ee5104985485053ddaddabbe9e9d366e837b9690690918",
+  "datasets/OUTPUT/embedding_benchmark_results/embedding_accuracy_by_query_type.csv": "fe42cef2ca96ac6eb8c39c6405b706a373464a8ea1c08279488ef03fd4ab8736",
+  "datasets/OUTPUT/embedding_benchmark_results/embedding_query_results.csv": "57949f1a35d7de66bc7208e3db3282873a1ba5902a0d54ffa3ecd13d6b0e996c",
+  "datasets/answers/answers_with_treshold.csv": "3c9757aa1ac5bfbc26c027bc3cfefe3f1c1f6be5c8159bd1a4ad3d6840ec37ef",
+  "datasets/answers/answers_basic_system_prompt.csv": "228d796c064cc2f05978e14234e556b14c7b0d515d6b9c5c890e953b729e7010",
+  "datasets/answers/answers_advanced_system_prompt.csv": "0b9636b60d04989b3d2df82f9b5f22197802b49aa42b3cb166b52adc163552b0"
+}

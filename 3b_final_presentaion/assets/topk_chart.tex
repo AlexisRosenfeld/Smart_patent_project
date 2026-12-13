@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=10.7cm,height=4.8cm,ymin=0,ymax=111,xmin=-.5,xmax=3.5,xtick={0,1,2,3},xticklabels={Gemini,Qwen32B,Qwen14B,Qwen4},ylabel={Hit rate (\%)},ymajorgrids=true,grid style={gray!20},axis line style={gray!35},tick style={draw=none},tick label style={font=\small},ylabel style={font=\small},legend style={at={(.5,1.04)},anchor=south,draw=none,font=\small,legend columns=2},ybar,bar width=11pt,nodes near coords,nodes near coords style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=1},enlarge x limits=false]
+\addplot[fill=navy,draw=none] coordinates {(0,93.44444) (1,92.15825) (2,89.73384) (3,90.34792)};
+\addplot[fill=teal,draw=none] coordinates {(0,99.77778) (1,98.48110) (2,99.04943) (3,99.55107)};
+\legend{Top 1,Top 5}
+\end{axis}
+\end{tikzpicture}

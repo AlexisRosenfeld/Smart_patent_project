@@ -1,0 +1,323 @@
+SLIDE 1
+Can RAG help innovators find relevant patents?
+Smart Patent
+RAG for watchmaking innovation
+An engineer has an idea.
+Which existing inventions are close?
+Which documents support the answer?
+Our test: retrieve the evidence,
+then examine the answer.
+Alexis Rosenfeld
+Boris Verdecia Echarte
+Loris Moro Palma
+University of Neuchâtel
+Application: regional watchmaking innovation and patent search. Source: team proposal and
+final-report draft.
+Smart Patent
+1/10
+
+
+SLIDE 2
+One pipeline, two evaluation questions
+Can we find the source patent? Can we use it responsibly?
+Patent corpus
+Title +
+abstract
+Retrieval
+Embeddings
++ FAISS
+Generation
+Qwen3 +
+citations
+index
+top 5
+Synthetic
+queries
+Positives +
+negatives
+Retrieval
+metrics
+Hit@k, MRR,
+nDCG
+Answer analysis
+Prompts, size,
+thresholds
+LLM
+IDs
+What the experiments separate
+Finding a relevant document̸ = producing a grounded answer
+Sources: embedding benchmark and RAG pipeline notebooks. Diagram summarizes the implemented
+workflow.
+Smart Patent
+2/10
+
+
+SLIDE 3
+Build a focused corpus and several test sets
+Corpus →Evaluation set →Retrieval →Generation
+Dataset construction
+Google Patents
+3,062
+publications
+Normalize IDs
+2,923
+documents
+Generate
+queries
+4
+test-set origins
+European patents
+CPC G04, since 2015
+English abstracts
+Strip ID suffixes
+Keep the longest
+text per ID
+Qwen32B + Gemini
+Qwen14B,
+Qwen4, Gemini
+Critique where implemented
+Groundedness, relevance, standalone
+quality
+Keep queries scoring ≥4/5 on all
+three.
+6,458
+evaluation queries
+Different generators broaden
+the test.
+They do not replace expert
+validation.
+Sources: patent corpus, consolidated evaluation set, generation/critique notebooks and original
+collection SQL.
+Smart Patent
+3/10
+
+
+SLIDE 4
+Test different ways of describing an invention
+Corpus →Evaluation set →Retrieval →Generation
+Evaluation set
+One source
+patent
+Jumping-
+disc watch
+EP-4724864
+Proposal
+“A display that
+resists accidental jumps.”
+Features
+Jumping disc,
+locking lever, re-locking
+Factoid
+How does the lever
+prevent a second jump?
+5,148 positives
+Retrieve at least one accepted ID.
+Alternative formulations share a
+source.
+1,310 negatives
+655 related + 655 unrelated.
+Expected label: no matching
+patent.
+Examples shortened from Qwen4 queries for EP-4724864-A1. Counts: consolidated evaluation CSV.
+Negative labels need validation.
+Smart Patent
+4/10
+
+
+SLIDE 5
+A domain label does not guarantee better retrieval
+Corpus →Evaluation set →Retrieval →Generation
+Retrieval evaluation
+7 embedding models, same corpus, inputs capped at 512 tokens
+0
+20
+40
+60
+80
+100
+PatEmbed base
+BGE small
+BGE M3
+Harrier 0.6B
+Qwen3 0.6B
+Qwen3 4B
+Nemotron 1B
+53.9
+75.6
+83.1
+87.8
+89.7
+89.9
+91.4
+Hit@1 (%)
+Qwen3 0.6B and 4B are nearly tied. PatEmbed trails here.
+Source: archived embedding results. Unweighted mean across four test sets, positives only. No
+fine-tuning in this comparison.
+Smart Patent
+5/10
+
+
+SLIDE 6
+Top 5 gives the generator much better coverage
+Corpus →Evaluation set →Retrieval →Generation
+Retrieval evaluation
+Nemotron 1B: the expected patent appears in the shortlist
+Gemini
+Qwen32B
+Qwen14B
+Qwen4
+0
+50
+100
+93.4
+92.2
+89.7
+90.3
+99.8
+98.5
+99
+99.6
+Hit rate (%)
+Top 1
+Top 5
+99.2%
+mean Hit@5
+More coverage also means more
+distractors in the prompt.
+Source: archived embedding results, positives only. 99.2% is the equal-weight mean across sets.
+Negatives are excluded.
+Smart Patent
+6/10
+
+
+SLIDE 7
+Compare nine RAG configurations on shared queries
+Corpus →Evaluation set →Retrieval →Generation
+Global RAG evaluation
+400 aligned queries: 240 positives and 160 negatives
+Three context strategies
+Basic
+Top 5 + cite the documents
+Advanced
+Add a relevance decision
+and an explicit fallback sentence
+Threshold
+Prioritize by cosine score
+discard
+s ≤0.3
+secondary
+0.3 < s ≤0.6
+primary
+s > 0.6
+Three generators
+Qwen3
+1.7B
+8B
+14B-AWQ
+3,600
+saved answers
+No context in the threshold variant triggers a general answer.
+Sources: RAG pipeline and three answer CSVs. Gargas score exports are unavailable in the supplied
+repository.
+Smart Patent
+7/10
+
+
+SLIDE 8
+Negative queries expose prompt sensitivity
+Corpus →Evaluation set →Retrieval →Generation
+Global RAG evaluation
+Answers mentioning an EP patent ID on queries labeled negative
+Related negatives
+80 queries per configuration
+Basic
+Advanced Threshold
+1.7B
+90.0% 60.0% 88.8%
+8B
+96.2% 62.5% 96.2%
+14B
+31.2% 28.8% 28.8%
+Unrelated negatives
+80 queries per configuration
+Basic
+Advanced Threshold
+1.7B
+47.5% 7.5% 11.2%
+8B
+67.5% 13.8% 17.5%
+14B
+6.2%
+2.5%
+2.5%
+Thresholding removes all context for 64/80 unrelated queries,
+but for 0/80 related queries.
+A diagnostic, not a quality score
+An ID mention can accompany a refusal.
+This is not a measure of hallucination or correctness.
+Source: archived answer CSVs, deterministic ID matching. Negative labels are unverified.
+Smart Patent
+8/10
+
+
+SLIDE 9
+Modular experiments expose practical trade-offs
+The same JSON/CSV artifacts connect distinct GPU workflows
+Colab
+Embedding
+benchmark
+One model
+at a time
+Shared
+artifacts
+Corpus,
+queries,
+answers,
+metrics
+Kaggle
+Generation
+with vLLM
+2 T4 GPUs,
+16 GB each
+Retrieval size
+Qwen3: 0.6B →4B
++0.17 pp mean Hit@1
+More parameters brought little
+gain here.
+Generation resources
+14B-AWQ and two-GPU splitting
+3,072-token context, 256-token
+output
+Quantization helps fit the
+configured run.
+Sources: notebook configurations and archived retrieval results. No controlled latency, energy or
+monetary-cost benchmark available.
+Smart Patent
+9/10
+
+
+SLIDE 10
+RAG is promising for evidence-led patent search
+An innovator’s
+idea
+An inspectable
+patent shortlist
+Expert review
+of the evidence
+What our results support
+Strong synthetic source recovery.
+Citations make retrieved evidence
+inspectable.
+Compact retrievers can be
+competitive.
+What deployment still needs
+Expert-labeled real queries.
+Validated answer scoring and
+abstention.
+Full-claim review and measured
+latency.
+The next step: a pilot with patent researchers
+Conclusions limited to the supplied corpus and experiments. No validated legal assessment or
+production-performance claim.
+Smart Patent
+10/10

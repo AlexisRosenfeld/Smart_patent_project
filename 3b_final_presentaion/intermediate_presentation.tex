@@ -1,0 +1,657 @@
+
+\documentclass{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\usefonttheme{default}
+\title{Empowering Neuchâtel's Watchmaking Innovators with RAG-Based Patent Search }
+
+
+
+
+\author{
+\begin{tabular}{c}
+Alexis Rosenfeld \\
+\small\texttt{alexis.rosenfeld@unine.ch} \\[0.3cm]
+Boris Verdecia Echarte \\
+\small\texttt{boris.verdecia@unine.ch} \\[0.3cm]
+Loris Moro Palma \\
+\small\texttt{loris.moro@unine.ch}
+\end{tabular}
+}
+
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{threeparttable}
+\usepackage{hyperref}
+\usepackage{comment}
+\usepackage{tikz}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{sqlstyle}{
+    language=SQL,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    stringstyle=\color{orange!80!black},
+    commentstyle=\color{gray},
+    identifierstyle=\color{black},
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\fontsize{6.5}{7.5}\selectfont,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    stringstyle=\color{orange!80!black},
+    commentstyle=\color{green!45!black}\itshape,
+    identifierstyle=\color{black},
+    emph={HuggingFaceEmbeddings,FAISS},
+    emphstyle=\color{violet}\bfseries,
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    backgroundcolor=\color{gray!5},
+    xleftmargin=3pt,
+    xrightmargin=3pt
+}
+
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+
+
+\begin{frame}{Outline}
+
+\begin{enumerate}
+    \setlength{\itemsep}{0.6cm}
+
+    \item \textbf{Motivation}
+
+    \item \textbf{Data Selection}
+    \begin{itemize}
+        \item Patent dataset and selection criteria
+    \end{itemize}
+
+    \item \textbf{RAG Model Development}
+    \begin{itemize}
+        \item Embedding model and FAISS retriever
+        \item Retrieval-Augmented Generation
+    \end{itemize}
+
+    \item \textbf{Evaluation}
+    \begin{itemize}
+        \item Ground truth construction
+        \item Embedding evaluation and LLM as a critic
+    \end{itemize}
+
+\end{enumerate}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Motivation: A Nice Innovation Challenge to Promote Youth Innovation}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\textbf{BCN Boost: Giving Opportunities to Young People}
+\vspace{0.3cm}
+\setbeamertemplate{itemize item}{}
+\setlength{\leftmargini}{0pt}
+\begin{itemize}
+\item Need to help regional industry with a concrete case
+\item Up to CHF 10'000 to launch a startup!!
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=0.55\linewidth]{img/myco1.png}
+\vspace{0.3cm}
+\includegraphics[height=0.30\textheight]{img/myco2.png}
+
+{\scriptsize
+Mycostrap, winner of the previous BCN Boost edition \cite{bcn2026}.
+}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Patent RAG for the Watchmaking Industry}
+
+\begin{block}{Our Conviction}
+We believe that small, purpose-built intelligent models
+can create significant value for society when designed
+to address concrete needs.
+\end{block}
+
+\vspace{0.4cm}
+
+\begin{block}{Our Approach}
+\begin{itemize}
+    \item Understand the specific needs of local industry.
+    \item Identify a small, relevant dataset.
+    \item Select and adapt lightweight AI models
+    to address these needs.
+    \item Build a practical solution with real-world value.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+
+
+
+
+\begin{frame}{Data Selection for the Experiment}
+
+\begin{block}{Data Acquisition}
+\begin{itemize}
+    \item Source: Google Patents Public Datasets via BigQuery.
+    \item Extraction using a dedicated SQL query.
+    \item Collected fields: patent ID, title, abstract,
+          CPC categories, and publication date.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{Selection Criteria}
+\begin{itemize}
+    \item \textbf{Geographical scope:} European patent publications (EP).
+    \item \textbf{Technological scope:} CPC class G04 (Horology).
+    \item \textbf{Time period:} Publications since 2015.
+    \item \textbf{Language:} English abstracts required.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{alertblock}{Rationale}
+A focused, recent, and manageable dataset for evaluating
+domain-specific patent retrieval in the watchmaking industry.
+\end{alertblock}
+
+\end{frame}
+
+
+\begin{frame}[fragile]{Data Acquisition: Google Patents BigQuery}
+
+\begin{columns}[c,onlytextwidth]
+
+% LEFT: SMALL COLORED SQL QUERY
+\begin{column}{0.38\textwidth}
+
+\begin{lstlisting}[
+    style=sqlstyle,
+    basicstyle=\ttfamily\fontsize{4}{4.5}\selectfont
+]
+SELECT
+  publication_number AS id,
+  (SELECT t.text
+   FROM UNNEST(title_localized) t
+   WHERE t.language = 'en'
+   LIMIT 1) AS title,
+  (SELECT a.text
+   FROM UNNEST(abstract_localized) a
+   WHERE a.language = 'en'
+   LIMIT 1) AS description,
+  ARRAY(
+    SELECT DISTINCT SUBSTR(c.code, 1, 4)
+    FROM UNNEST(cpc) c
+  ) AS categories,
+  publication_date
+FROM `patents-public-data.patents.publications`
+WHERE country_code = 'EP'
+  AND publication_date >= 20150101
+  AND EXISTS (
+    SELECT 1 FROM UNNEST(cpc) c
+    WHERE STARTS_WITH(c.code, 'G04')
+  )
+  AND EXISTS (
+    SELECT 1 FROM UNNEST(abstract_localized) a
+    WHERE a.language = 'en'
+      AND a.text IS NOT NULL
+  )
+ORDER BY publication_date DESC;
+\end{lstlisting}
+
+\end{column}
+
+% RIGHT: LARGE IMAGE WITH CAPTION
+\begin{column}{0.60\textwidth}
+\centering
+
+\includegraphics[
+    width=\linewidth,
+    height=0.78\textheight,
+    keepaspectratio
+]{img/google_query.png}
+
+\vspace{0.15cm}
+
+{\scriptsize Google Cloud Console (console.cloud.google.com)}
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+
+
+
+\begin{frame}[fragile]{Patent Embeddings and Retrieval}
+
+\begin{columns}[T,onlytextwidth]
+
+% LEFT COLUMN: CODE
+\begin{column}{0.55\textwidth}
+
+\textbf{Python Implementation}
+
+\vspace{0.2cm}
+
+\begin{lstlisting}[style=pythonstyle]
+# Load the embedding model
+embeddings = HuggingFaceEmbeddings(
+    model_name="BAAI/bge-small-en-v1.5",
+    encode_kwargs={
+        "normalize_embeddings": True
+    }
+)
+
+# Create FAISS vector database
+db = FAISS.from_documents(
+    docs,
+    embeddings
+)
+
+# Configure the retriever
+retriever = db.as_retriever(
+    search_kwargs={"k": 5}
+)
+\end{lstlisting}
+
+\end{column}
+
+% RIGHT COLUMN: EXPLANATION
+\begin{column}{0.43\textwidth}
+
+\begin{block}{Embedding Model}
+\begin{itemize}
+    \item Hugging Face model:
+    \texttt{BAAI/bge-small-en-v1.5}
+    \item Patent representation based on
+    title and abstract.
+    \item Text converted into normalized
+    dense vectors.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{FAISS Retriever}
+\begin{itemize}
+    \item Facebook AI Similarity Search.
+    \item Efficient vector similarity search.
+    \item Retrieves the top 5 most
+    relevant patents.
+\end{itemize}
+\end{block}
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+
+
+
+
+
+
+\begin{frame}[fragile]{RAG: Context-Augmented Patent Analysis}
+
+\begin{columns}[T,onlytextwidth]
+
+% LEFT COLUMN: CODE
+\begin{column}{0.55\textwidth}
+
+\textbf{Customized RAG Prompt}
+
+\vspace{0.2cm}
+
+\begin{lstlisting}[style=pythonstyle]
+messages = [
+    {
+        "role": "system",
+        "content": (
+            "You are a patent research "
+            "assistant. "
+            "Answer using the provided "
+            "documents when available. "
+            "Cite document IDs for claims "
+            "based on them. "
+            "If the documents are "
+            "insufficient, say so. "
+            "Don't show the thinking "
+            "process."
+        )
+    },
+    {
+        "role": "user",
+        "content": (
+            f"Documents:\n{context}\n\n"
+            f"Question: {question}"
+        )
+    }
+]
+\end{lstlisting}
+
+\end{column}
+
+% RIGHT COLUMN: EXPLANATION
+\begin{column}{0.43\textwidth}
+
+\begin{block}{Language Model}
+\begin{itemize}
+    \item Qwen3-1.7B-MLX-4bit.
+    \item Quantized language model.
+    \item Generates answers using
+    retrieved patent context.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{Prompt Engineering}
+\begin{itemize}
+    \item Provide relevant patents
+    as external knowledge.
+    \item Require patent ID citations.
+    \item Acknowledge insufficient
+    evidence.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{alertblock}{Evaluation}
+Compare RAG vs. No RAG
+using the same language model.
+\end{alertblock}
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+
+
+
+
+\begin{frame}[fragile]{Embedding Evaluation: Synthetic Ground Truth}
+
+\begin{columns}[T,onlytextwidth]
+
+% LEFT COLUMN: PROMPT + IMAGE
+\begin{column}{0.55\textwidth}
+
+\textbf{Question Generation Prompt}
+
+\vspace{0.1cm}
+
+\begin{lstlisting}[
+    style=pythonstyle,
+    basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont
+]
+QA_generation_prompt = """
+Your task is to write a factoid
+question and an answer given
+a patent context.
+
+The question must identify the
+specific invention or technical
+mechanism being discussed.
+
+The answer must be explicitly
+supported by the context.
+
+Output:::
+Factoid question: (...)
+Answer: (...)
+
+Context: {context}
+"""
+\end{lstlisting}
+
+\vspace{0.15cm}
+
+\centering
+\includegraphics[
+    width=\linewidth,
+    height=0.23\textheight,
+    keepaspectratio
+]{img/gt.png}
+
+\end{column}
+
+% RIGHT COLUMN: EXPLANATION
+\begin{column}{0.43\textwidth}
+
+\begin{block}{Synthetic Ground Truth}
+\begin{itemize}
+    \item Randomly sample patents
+    from the JSON dataset.
+    \item Use Qwen3-0.6B to generate
+    questions and answers.
+    \item Associate each question
+    with its source patent ID.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{Evaluation Objective}
+\begin{itemize}
+    \item Generate realistic
+    technical search queries.
+    \item Test whether FAISS
+    retrieves the source patent.
+    \item Measure Source Hit@5.
+\end{itemize}
+\end{block}
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+
+
+
+\begin{frame}{RAG Evaluation: LLM as a Critc}
+
+\centering
+
+\includegraphics[
+    width=0.95\textwidth,
+    height=0.85\textheight,
+    keepaspectratio
+]{img/critic.png}
+
+\end{frame}
+
+
+
+
+
+\begin{frame}[fragile]{RAG Evaluation: LLM as a Critic}
+
+\begin{columns}[T,onlytextwidth]
+
+% LEFT COLUMN: CODE
+\begin{column}{0.55\textwidth}
+
+\textbf{Proposed Evaluation Prompt}
+
+\vspace{0.2cm}
+
+\begin{lstlisting}[style=pythonstyle]
+def evaluate_patent(query, patent):
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a patent relevance "
+                "evaluator. Assess how "
+                "relevant a patent is to "
+                "the user's invention idea. "
+                "Use only the supplied text. "
+                "Return a score from 0 to 3 "
+                "and a short justification."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Idea: {query}\n"
+                f"Patent: {patent}"
+            )
+        }
+    ]
+
+    return messages
+\end{lstlisting}
+
+\end{column}
+
+% RIGHT COLUMN: EXPLANATION
+\begin{column}{0.43\textwidth}
+
+\begin{block}{LLM as a Critic}
+\begin{itemize}
+    \item Use an LLM to assess
+    patent relevance.
+    \item Assign a relevance score
+    from 0 to 3.
+    \item Generate a short
+    justification.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{Potential Benefits}
+\begin{itemize}
+    \item Reduce manual annotation
+    effort.
+    \item Evaluate semantic relevance
+    beyond vector similarity.
+    \item Compare LLM judgments
+    with human annotations.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{alertblock}{Work in Progress}
+Validate LLM judgments against
+human-labeled examples.
+\end{alertblock}
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{From Academia to a Startup Project! Help Us Bring Value to the Region}
+
+\centering
+\includegraphics[height=0.8\textheight, angle=180]{img/startup.png}
+
+\end{frame}
+
+
+
+\begin{frame}[allowframebreaks]
+\frametitle{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{trappey2021intelligent}
+A. Trappey, C. V. Trappey, and A. Hsieh,
+\textit{An Intelligent Patent Recommender Adopting Machine
+Learning Approach for Natural Language Processing:
+A Case Study for Smart Machinery Technology Mining},
+Technological Forecasting and Social Change,
+vol. 164, 120511, 2021.
+\url{https://doi.org/10.1016/j.techfore.2020.120511}
+
+\bibitem{li2025bertgat}
+M. Li, Z. Wang, Z. Yan, X. Liang, and J. Liu,
+\textit{Promoting Knowledge Recommendation in Innovative
+Engineering Design: A BERT-GAT-Based Patent
+Representation Learning Approach},
+Journal of Engineering Design,
+vol. 36, no. 7--9, pp. 1425--1450, 2025.
+\url{https://doi.org/10.1080/09544828.2024.2339713}
+
+\bibitem{zhang2026rag}
+J. Zhang, S. Lei, Z. Yang, B. Liu, Z. Wang,
+X. Weng, G. Amaratunga, Y. Lin, and H. Wang,
+\textit{Self-Knowledge Retrieval Augmented Generation
+Framework for Patent Matching},
+arXiv preprint arXiv:2608.11030, 2026.
+\url{https://arxiv.org/abs/2608.11030}
+
+\bibitem{bcn2026}
+Banque Cantonale Neuchâteloise (BCN),
+\textit{BCN Boost 2026 -- Communiqué de presse},
+March 2026.
+Available at:
+\url{https://www.bcn.ch/sites/default/files/communiques_presse/260331-BCN-CP-Boost-2026.pdf}
+
+\bibitem{ipi2026}
+P. Bruns and D. Rees,
+\textit{AI and Patent Searches},
+ip-search Whitepaper,
+Swiss Federal Institute of Intellectual Property,
+2026.
+
+
+\end{thebibliography}
+\end{frame}
+
+\end{document}

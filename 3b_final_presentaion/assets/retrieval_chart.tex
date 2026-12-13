@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\begin{axis}[width=10.9cm,height=4.9cm,xmin=0,xmax=105,ymin=-.6,ymax=6.6,ytick={0,1,2,3,4,5,6},yticklabels={PatEmbed base,BGE small,BGE M3,Harrier 0.6B,Qwen3 0.6B,Qwen3 4B,Nemotron 1B},xlabel={Hit@1 (\%)},xtick={0,20,40,60,80,100},xmajorgrids=true,grid style={gray!20},axis line style={gray!35},tick style={draw=none},tick label style={font=\small},xlabel style={font=\small},clip=false]
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=rust] coordinates {(53.92971,0)};
+\node[anchor=west,font=\small,text=rust] at (axis cs:55.12971358821439,0) {53.9};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=navy] coordinates {(75.55868,1)};
+\node[anchor=west,font=\small,text=navy] at (axis cs:76.75868435304285,1) {75.6};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=navy] coordinates {(83.08355,2)};
+\node[anchor=west,font=\small,text=navy] at (axis cs:84.28354813617311,2) {83.1};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=navy] coordinates {(87.77173,3)};
+\node[anchor=west,font=\small,text=navy] at (axis cs:88.97173482736665,3) {87.8};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=navy] coordinates {(89.69842,4)};
+\node[anchor=west,font=\small,text=navy] at (axis cs:90.89842242535468,4) {89.7};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=navy] coordinates {(89.86365,5)};
+\node[anchor=west,font=\small,text=navy] at (axis cs:91.06365176995305,5) {89.9};
+\addplot[xcomb,mark=*,mark size=2.5pt,line width=1.5pt,color=teal] coordinates {(91.42111,6)};
+\node[anchor=west,font=\small,text=teal] at (axis cs:92.62111409969988,6) {91.4};
+\end{axis}
+\end{tikzpicture}
