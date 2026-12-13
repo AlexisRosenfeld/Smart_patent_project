@@ -1,9 +1,21 @@
-\begin{thebibliography}{3}
+\begin{thebibliography}{15}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ayaou and Cavallucci(2025)]{ayaou2025patenteb}
+Iliass Ayaou and Denis Cavallucci.
+\newblock {PatenTEB}: A comprehensive benchmark and model family for patent text embedding.
+\newblock \emph{arXiv preprint arXiv:2510.22264}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.22264}.
+
+\bibitem[Babakhin et~al.(2026)Babakhin, Cai, Ak, Moreira, Raman, Holworthy, Osmulski, Liu, and Oldridge]{babakhin2026nemotron35}
+Yauhen Babakhin, Jiarui Cai, Ronay Ak, Gabriel Moreira, Vinay Raman, Oliver Holworthy, Radek Osmulski, Bo~Liu, and Even Oldridge.
+\newblock {Nemotron} 3.5 embed and rerank: Open state-of-the-art models for multimodal and multilingual retrieval.
+\newblock \emph{arXiv preprint arXiv:2612.02850}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.02850}.
 
 \bibitem[{Banque Cantonale Neuchâteloise}(2026)]{bcn2026}
 {Banque Cantonale Neuchâteloise}.
@@ -15,9 +27,69 @@ P.~Bruns and D.~Rees.
 \newblock {AI and Patent Searches}.
 \newblock ip-search whitepaper, Swiss Federal Institute of Intellectual Property, 2026.
 
+\bibitem[Chen et~al.(2024)Chen, Xiao, Zhang, Luo, Lian, and Liu]{chen2024bgem3}
+Jianlyu Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu.
+\newblock {M3-Embedding}: Multi-linguality, multi-functionality, multi-granularity text embeddings through self-knowledge distillation.
+\newblock In \emph{Findings of the Association for Computational Linguistics: ACL 2024}, pages 2318--2335. Association for Computational Linguistics, 2024.
+\newblock \doi{10.18653/v1/2024.findings-acl.137}.
+
+\bibitem[Cormack et~al.(2009)Cormack, Clarke, and B{\"u}ttcher]{cormack2009rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
+\newblock Reciprocal rank fusion outperforms condorcet and individual rank learning methods.
+\newblock In \emph{Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval}, pages 758--759. ACM, 2009.
+\newblock \doi{10.1145/1571941.1572114}.
+
+\bibitem[Es et~al.(2024)Es, James, Espinosa-Anke, and Schockaert]{es2024ragas}
+Shahul Es, Jithin James, Luis Espinosa-Anke, and Steven Schockaert.
+\newblock {RAGAs}: Automated evaluation of retrieval augmented generation.
+\newblock In \emph{Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations}, pages 150--158. Association for Computational Linguistics, 2024.
+\newblock URL \url{https://aclanthology.org/2024.eacl-demo.16/}.
+
+\bibitem[Khattab and Zaharia(2020)]{khattab2020colbert}
+Omar Khattab and Matei Zaharia.
+\newblock {ColBERT}: Efficient and effective passage search via contextualized late interaction over {BERT}.
+\newblock In \emph{Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval}, pages 39--48. ACM, 2020.
+\newblock \doi{10.1145/3397271.3401075}.
+
+\bibitem[{Microsoft}(2026)]{microsoft2026harrier}
+{Microsoft}.
+\newblock {harrier-oss-v1-0.6b}: Open-source multilingual text embedding model.
+\newblock Hugging Face Model Card, 2026.
+\newblock URL \url{https://huggingface.co/microsoft/harrier-oss-v1-0.6b}.
+
+\bibitem[Moreira et~al.(2024)Moreira, Osmulski, Xu, Ak, Schifferer, and Oldridge]{moreira2024nvretriever}
+Gabriel de Souza~P. Moreira, Radek Osmulski, Mengyao Xu, Ronay Ak, Benedikt Schifferer, and Even Oldridge.
+\newblock {NV-Retriever}: Improving text embedding models with effective hard-negative mining.
+\newblock \emph{arXiv preprint arXiv:2407.15831}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2407.15831}.
+
+\bibitem[{NVIDIA}(2025)]{nvidia2025nemotronembed}
+{NVIDIA}.
+\newblock {Llama-Nemotron-Embed-1B-v2}.
+\newblock Hugging Face Model Card, 2025.
+\newblock URL \url{https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2}.
+
+\bibitem[Santhanam et~al.(2022)Santhanam, Khattab, Saad-Falcon, Potts, and Zaharia]{santhanam2022colbertv2}
+Keshav Santhanam, Omar Khattab, Jon Saad-Falcon, Christopher Potts, and Matei Zaharia.
+\newblock {ColBERTv2}: Effective and efficient retrieval via lightweight late interaction.
+\newblock In \emph{Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}, pages 3715--3734. Association for Computational Linguistics, 2022.
+\newblock \doi{10.18653/v1/2022.naacl-main.272}.
+
+\bibitem[Xiao et~al.(2024)Xiao, Liu, Zhang, Muennighoff, Lian, and Nie]{xiao2024cpack}
+Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian, and Jian-Yun Nie.
+\newblock {C-Pack}: Packed resources for general chinese embeddings.
+\newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}. ACM, 2024.
+\newblock \doi{10.1145/3626772.3657878}.
+
 \bibitem[Zhang et~al.(2026)Zhang, Lei, Yang, Liu, Wang, Weng, Amaratunga, Lin, and Wang]{zhang2026rag}
 J.~Zhang, S.~Lei, Z.~Yang, B.~Liu, Z.~Wang, X.~Weng, G.~Amaratunga, Y.~Lin, and H.~Wang.
 \newblock Self-knowledge retrieval augmented generation framework for patent matching, 2026.
 \newblock URL \url{https://arxiv.org/abs/2608.11030}.
+
+\bibitem[Zhang et~al.(2025)Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu, Lin, Huang, and Zhou]{zhang2025qwen3embedding}
+Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun Xie, An~Yang, Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren Zhou.
+\newblock {Qwen3} embedding: Advancing text embedding and reranking through foundation models.
+\newblock \emph{arXiv preprint arXiv:2506.05176}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.05176}.
 
 \end{thebibliography}

@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: smart_patent_report.aux
+The style file: plainnat.bst
+Database file #1: references.bib
+You've used 15 entries,
+            2773 wiz_defined-function locations,
+            677 strings with 8883 characters,
+and the built_in function-call counts, 8718 in all, are:
+= -- 771
+> -- 660
+< -- 11
++ -- 222
+- -- 207
+* -- 710
+:= -- 1353
+add.period$ -- 63
+call.type$ -- 15
+change.case$ -- 115
+chr.to.int$ -- 15
+cite$ -- 30
+duplicate$ -- 345
+empty$ -- 589
+format.name$ -- 228
+if$ -- 1840
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 10
+newline$ -- 95
+num.names$ -- 60
+pop$ -- 241
+preamble$ -- 1
+purify$ -- 99
+quote$ -- 0
+skip$ -- 317
+stack$ -- 0
+substring$ -- 198
+swap$ -- 68
+text.length$ -- 5
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 165
+warning$ -- 0
+while$ -- 60
+width$ -- 0
+write$ -- 223
