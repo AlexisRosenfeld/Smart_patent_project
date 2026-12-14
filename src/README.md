@@ -1,4 +1,4 @@
-# Setup
+# UV Setup for local testing (if you have the GPUs)
 
 ### First install uv
 
