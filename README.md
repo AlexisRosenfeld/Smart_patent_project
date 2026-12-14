@@ -87,21 +87,20 @@ The full breakdowns (clean rejection, overreach, false match, and accuracy per q
 │   ├── rag_pipeline.ipynb     Main RAG pipeline: retrieval + prompting + vLLM generation → datasets/answers/
 │   ├── ragas_evaluation.ipynb Evaluation of the generated answers → datasets/OUTPUT/ragas/
 │   ├── rag/
-│   │   ├── eval_sets/         Synthetic evaluation set generation and cleaning
-│   │   │   └── Archive/       Earlier experiments (7B Q/A generation, first critique, first RAG test)
+│   │   ├── eval_sets/         Synthetic evaluation set generation and cleaning  
 │   │   └── retrieve_benchmark/
 │   │       ├── 1_embedding_model_benchmark.ipynb
-│   │       ├── 2_retrieval_pipeline_benchmark.ipynb
-│   │       └── archive/       Older versions of the benchmarks
+│   │       └── 2_retrieval_pipeline_benchmark.ipynb
+│   │       
 │   ├── pyproject.toml, uv.lock, requirements.txt, .python-version   Local Python environment
 │   └── README.md              uv setup instructions
-├── reports/
-│   ├── 1_proposal/            Project proposal (LaTeX + PDF)
-│   ├── 2_intermediate/        Intermediate presentation (Beamer + PDF)
-│   ├── 3_final/               Final report (ICML 2025 template, LaTeX + PDF + bib)
-│   ├── 3b_presentation/       Final presentation slides
-│   └── project.md             Course project instructions and grading rubric
-└── final_report/              ICML 2025 LaTeX style files (template)
+└── reports/
+    ├── 1_proposal/            Project proposal (LaTeX + PDF)
+    ├── 2_intermediate/        Intermediate presentation (Beamer + PDF)
+    ├── 3_final/               Final report (ICML 2025 template, LaTeX + PDF + bib)
+    ├── 3b_presentation/       Final presentation slides
+    └── project.md             Course project instructions and grading rubric
+
 ```
 
 ### Evaluation sets

@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: smart_patent_report.aux
 The style file: plainnat.bst
 Database file #1: references.bib
-You've used 15 entries,
+You've used 31 entries,
             2773 wiz_defined-function locations,
-            677 strings with 8883 characters,
-and the built_in function-call counts, 8718 in all, are:
-= -- 771
-> -- 660
-< -- 11
-+ -- 222
-- -- 207
-* -- 710
-:= -- 1353
-add.period$ -- 63
-call.type$ -- 15
-change.case$ -- 115
-chr.to.int$ -- 15
-cite$ -- 30
-duplicate$ -- 345
-empty$ -- 589
-format.name$ -- 228
-if$ -- 1840
-int.to.chr$ -- 1
+            767 strings with 12198 characters,
+and the built_in function-call counts, 17145 in all, are:
+= -- 1499
+> -- 1278
+< -- 23
++ -- 434
+- -- 402
+* -- 1407
+:= -- 2676
+add.period$ -- 127
+call.type$ -- 31
+change.case$ -- 226
+chr.to.int$ -- 30
+cite$ -- 62
+duplicate$ -- 676
+empty$ -- 1194
+format.name$ -- 441
+if$ -- 3594
+int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 10
-newline$ -- 95
-num.names$ -- 60
-pop$ -- 241
+missing$ -- 21
+newline$ -- 190
+num.names$ -- 124
+pop$ -- 482
 preamble$ -- 1
-purify$ -- 99
+purify$ -- 195
 quote$ -- 0
-skip$ -- 317
+skip$ -- 601
 stack$ -- 0
-substring$ -- 198
-swap$ -- 68
-text.length$ -- 5
+substring$ -- 388
+swap$ -- 118
+text.length$ -- 9
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 165
+type$ -- 336
 warning$ -- 0
-while$ -- 60
+while$ -- 123
 width$ -- 0
-write$ -- 223
+write$ -- 454
