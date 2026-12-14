@@ -12,7 +12,12 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 
+
 \usepackage[accepted]{icml2025}
+\usepackage{dblfloatfix}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{dbltopnumber}{2}
 
 \icmltitlerunning{RAG-Based Patent Search for Watchmaking Innovation}
 
@@ -52,7 +57,7 @@ We then compare Qwen3 models of different sizes and three prompting strategies, 
 \end{abstract}
 
 
-\section{Motivation of Our GenAI Project}
+\section{Motivation}
 
 Embeddings provide a new way of representing knowledge. Former semantic search systems, such as early web search engines, were mainly based on labels and words present in documents. With neural networks and latent representations, modern systems provide more flexibility for measuring semantic similarity between texts. \cite{zhang2026rag}
 
@@ -63,21 +68,65 @@ One of the traditional tools used to conduct this research \cite{ipi2026} is ind
 A global patent dataset would be too large for the scope and computational resources of this project. We therefore use a more context-specific approach. Since the project is developed in the Neuchâtel region, we focus on watchmaking-related patents. Innovation plays an important role in the regional watchmaking ecosystem, and prizes for innovative solutions are regularly awarded to projects developed in the region \cite{bcn2026}.
 
 This applied project therefore aims to investigate whether a domain-specific RAG system could provide useful support to local actors searching for related patents when developing new watchmaking ideas.
+
 \section{Prior Art and Background}
 
-\textbf{TODO:} Discuss existing work on patent matching using RAG, in particular the Self-Knowledge RAG approach and the use of ontology-based representations. Then explain how our project differs by focusing on a smaller, domain-specific solution for the watchmaking industry of the Neuchâtel region.
+A user might ask how a watch can wind itself as they move their wrist. In our dataset, patent EP-3555707-A1 describes this mechanism using terms such as ``oscillating mass'' and ``automatic winding gear train''. In their whitepaper on patent searches, \citet{ipi2026} explain that semantic search can recognise synonyms, although unusual technical terms can still make relevant patents difficult to find.
 
+\citet{zhang2026rag} propose Self-Knowledge RAG to identify which of several candidate patents is most similar to a given patent. An LLM extracts technical terms from the patent abstract and adds them to the search query. It also builds an ontology, a hierarchy of technical concepts based on the International Patent Classification. The model uses this hierarchy and the retrieved information to compare the candidates.
+
+In our project, we start from a user's question or invention proposal. To help watchmakers in the Neuchâtel region find related inventions, we compare the query embedding directly with embeddings of patent titles and descriptions from a small collection of European watchmaking patents.
 
 \section{Collection of Domain-Specific Patents}
 
-\textbf{TODO:} Alexis: explain how the patent data were collected using \textit{Google Patents BigQuery}.
+We built our corpus based on our problem definition.
+The advantage of focusing on a specific domain, such as
+the regional watchmaking industry, is that it reduces
+the scope of the general problem:
+``What is currently claimed in the world?''
 
-Our base database used for the RAG system and experiments is a JSON dataset containing European patents related to the watchmaking industry. The dataset is static, although we are aware that patent databases evolve over time and that a practical application would require regular updates.
+Patents are subdivided into technological categories.
+Thus, we selected the Cooperative Patent Classification
+(CPC) categories relevant to our problem: the watchmaking
+and luxury industries. 
 
-Each patent in the dataset is represented by an ID, a title, a description, its categories, and its publication date.
+Using Google Patents Public Datasets through BigQuery,
+we selected European patent publications belonging to
+the G04 class. Table~\ref{tab:patent_categories} presents
+the different subcategories and their respective number
+of publications.
 
-We are also aware that real patent documents are more complex than simple text descriptions and may contain PDFs, figures, tables, and other information. For practical and computational reasons, we limited ourselves to the textual information available in our dataset. This could be investigated further in future work, for example using multimodal RAG approaches such as RAG-Anything.
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llr}
+\toprule
+\textbf{CPC} & \textbf{Category} & \textbf{Count} \\
+\midrule
+G04B & Mechanical timepieces       & 1,285 \\
+G04C & Electromechanical timepieces & 446 \\
+G04D & Watchmaking tools           & 179 \\
+G04F & Time-interval measurement   & 576 \\
+G04G & Electronic timepieces       & 1,360 \\
+G04R & Radio-controlled timepieces & 314 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Unique publications}}
+& \textbf{3,062} \\
+\bottomrule
+\end{tabular}
+\caption{Distribution of patent publications across G04
+subcategories. A publication may belong to multiple
+categories.}
+\label{tab:patent_categories}
+\end{table}
 
+Finally, we restricted our dataset to publications from
+2015 onwards in order to obtain a smaller dataset to
+manipulate. We argue that innovation is partly trend-based,
+meaning that watchmakers are more focused on recent
+developments rather than older, well-known technologies.
+
+We are also aware that real patent documents are more complex than simple text descriptions and may contain PDFs, figures, tables, and other information. For practical and computational reasons, we limited ourselves to the textual information available in our dataset. This could be investigated further in future work, for example using multimodal RAG approaches such as RAG-Anything \cite{guo2025raganything}.
 
 \section{The Proposed Application: Model Architecture and Adaptation}
 
@@ -91,7 +140,14 @@ A classical RAG system consists of a document database and an embedding model. T
 
 The original user query and the retrieved patent information are then provided to the generative language model through the prompt.
 
-\textbf{TODO: Insert RAG architecture diagram.}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{rag_pipeline_figure.png}
+  \caption{Overview of our RAG pipeline: evaluation set generation,
+  retriever selection, and RAG generation with RAGAS evaluation.}
+  \label{fig:rag-pipeline}
+\end{figure*}
+
 \subsection{Evaluation Dataset}
 
 One of the main difficulties of this project was finding an appropriate way to evaluate the RAG system. No labeled evaluation dataset was available for our specific patent collection.
@@ -122,33 +178,31 @@ For each patent, we consider several types of evaluation queries:
 \end{itemize}
 
 The negative related category is particularly important because these queries can still have relatively high semantic similarity with patents in the database despite having no correct patent match.
-
-
 We created the evaluation datasets using several approaches:
 
 \begin{enumerate}
 
-    \item \textbf{Gemini Neon}: the patent dataset was provided to Gemini Neon, which was asked to generate an evaluation dataset covering the five query types described above.
+    \item \textbf{Gemini Neon}: the patent dataset was provided to Gemini 4 Neon \cite{deepmind2026geminineon}, which was asked to generate an evaluation dataset covering the five query types described above.
 
-   \item \textbf{Qwen4-35B-Q4\_K\_M}: we also tested the newly released Qwen4 model. We used the \texttt{Q4\_K\_M} GGUF version with \texttt{llama.cpp} on Kaggle using two T4 GPUs.
+    \item \textbf{Qwen4-35B-Q4\_K\_M}: we also tested the newly released Qwen4-35B-A3B model \cite{qwen2026qwen4}. We used the \texttt{Q4\_K\_M} GGUF version with \texttt{llama.cpp} \cite{gerganov2023llamacpp} on Kaggle using two T4 GPUs.
 
-    \item \textbf{Qwen3-32B-AWQ + Gemini Hydrogen}: Qwen3-32B-AWQ was used to generate the three positive query types, while Gemini Hydrogen was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
+    \item \textbf{Qwen3-32B-AWQ + Gemini Hydrogen}: Qwen3-32B-AWQ \cite{yang2025qwen3, lin2024awq} was used to generate the three positive query types, while Gemini 4 Hydrogen \cite{deepmind2026geminihydrogen} was used to generate the negative queries. The two parts were then concatenated into a single evaluation dataset.
 
-    \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: this approach introduces an additional filtering step. Qwen3-14B-AWQ first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 is used to generate the negative queries. \textbf{TODO : add ref to huggingface tutorial}
+   \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: inspired by the critic-based filtering approach in the Hugging Face RAG evaluation cookbook \cite{roucher2024rageval}, this approach introduces an additional filtering step. Qwen3-14B-AWQ \cite{yang2025qwen3, lin2024awq} first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 \cite{openai2026gpt62} is used to generate the negative queries.
 
 \end{enumerate}
-
-\textbf{TODO: Add references to the models and exact dataset sizes.}
 \subsection{Retrieval Strategies}
 
 Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
 
-We investigate:
+In both retrieval benchmarks, we first rank patents by cosine similarity between the query and patent embeddings. In the embedding model benchmark, we also record the highest cosine similarity for each negative query. We compare these scores for related and unrelated queries to see how high they can be even when no patent matches.
+
+For this evaluation, we use standard information retrieval metrics \cite{manning2008ir}:
 \begin{itemize}
-    \item different embedding model sizes and architectures;
-    \item reranking of the first retrieved candidates;
-    \item fusion of complementary embedding models;
-    \item retrieval accuracy versus inference time.
+    \item \textbf{Hit@$k$}: whether the expected patent is present in the top-$k$ retrieved patents for $k \in \{1, 5, 10\}$;
+    \item \textbf{MRR@10}: the mean reciprocal rank of the expected patent \cite{voorhees1999trec8};
+    \item \textbf{NDCG@10}: the normalized discounted cumulative gain of the expected patent \cite{jarvelin2002ndcg};
+    \item \textbf{Inference time}: the time required to retrieve the top-$k$ patents for a given query.
 \end{itemize}
 
 For reranking, the embedding model first retrieves a larger set of candidate patents. A second model then evaluates these candidates more precisely and reorders them before selecting the final top-$k$ patents.
@@ -163,30 +217,27 @@ For this we will use the metrics
     \item \textbf{Inference time}: the time required to retrieve the top-$k$ patents for a given query.
 \end{itemize}
 \subsection{Prompting Strategies}
+\label{sec:prompting-strategies}
 
-One problem with a classical RAG system is that the retriever will always return the top-$k$ documents, even when the user query has no good match in the database. The generation model may therefore produce an answer based on weakly related retrieved patents.
-
-To investigate this problem, we compare three prompting strategies:
+The retriever returns five patents for every query, even when none of them is relevant. We compare three ways of handling these results.
 
 \begin{enumerate}
+    \item The \textbf{Basic} prompt asks the model to answer using only the five retrieved patents and to cite the IDs of the patents it uses.
 
-    \item \textbf{Baseline RAG}: the model receives the user query and the retrieved patent context and is simply asked to answer based on this information.
+    \item The \textbf{Advanced} prompt gives the model the same five patents and asks it to judge their relevance. If they are useful, the model lists their IDs before answering. Otherwise, it first states that the patent data is not useful and then answers the query without relying on it.
 
-    \item \textbf{Don't Know RAG}: the model receives the same retrieved context, but the prompt explicitly allows it to indicate that the retrieved patents do not provide enough information or are not sufficiently related to the query.
+    \item With the \textbf{Threshold} strategy, we filter the patents by their cosine similarity $s$ to the query before building the prompt. We keep patents with high similarity ($s > 0.6$) as primary documents and those with medium similarity ($0.3 < s \leq 0.6$) as secondary documents. We exclude patents with low similarity ($s \leq 0.3$).
 
-    \item \textbf{Threshold RAG}: the system uses the similarity score produced by the retriever to select a different system prompt depending on the confidence of the retrieval.
-
+    When both groups remain, we ask the model to give more weight to the primary documents. If only one group remains, we use the Basic prompt with those patents. If no patents remain, the model answers without patent context.
 \end{enumerate}
 
-\textbf{TODO: Insert the final prompts and selected similarity thresholds.}
 \subsection{Generation Models}
 
 The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
 
-To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models. Only the 14B model uses AWQ quantization.
+To study the effect of model size while keeping the model family fixed, we compare three Qwen3 models \cite{yang2025qwen3}. Only the 14B model uses AWQ quantization \cite{lin2024awq}.
 
 \begin{itemize}
-
     \item Qwen3-1.7B;
     \item Qwen3-8B;
     \item Qwen3-14B-AWQ.
@@ -228,20 +279,17 @@ We used GPT-4o-mini as the judge model for the RAGAS evaluation.
 
 An important objective of the project is not only to maximize accuracy but also to investigate the trade-off between quality and inference cost.
 
-For retrieval, we compare both accuracy and inference latency and select Llama-Nemotron-Embed-1B-v2 for the final RAG pipeline because it provides a strong accuracy-to-latency trade-off compared with the more expensive reranking configurations.
+For retrieval, we compare both accuracy and inference latency and select Llama-Nemotron-Embed-1B-v2 \cite{nvidia2025nemotronembed} for the final RAG pipeline because it provides a strong accuracy-to-latency trade-off compared with the more expensive reranking configurations.
 
-For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B-AWQ to investigate whether the additional computational cost of larger models results in significantly better generated answers.
+For generation, we compare Qwen3-1.7B, Qwen3-8B, and Qwen3-14B-AWQ \cite{yang2025qwen3, lin2024awq} to investigate whether the additional computational cost of larger models results in significantly better generated answers.
 
-Generation inference was performed using vLLM to improve execution efficiency. When the full-precision models did not fit in Kaggle's available GPU memory, we used AWQ-quantized versions, which are also well supported by vLLM.
+Generation inference was performed using vLLM \cite{kwon2023vllm} to improve execution efficiency. When the full-precision models did not fit in Kaggle's available GPU memory, we used AWQ-quantized versions \cite{lin2024awq}, which are also well supported by vLLM.
 
 \section{The Evaluation Results: Application Quality and Run-Time Performance}
 \subsection{Retriever Benchmark}
-
 \subsubsection{Embedding Model Benchmark}
 
-Here we present the results of our first experiments comparing different embedding models for the retrieval stage. We compare them using the metrics described in Section 4.2.
-
-We evaluate the following models:
+We first compared seven embedding models using the retrieval metrics described in Section~4.2.
 \begin{itemize}
     \item \textbf{BGE-small} \cite{xiao2024cpack}: a small English embedding model used as a baseline.
     \item \textbf{Qwen3-Embedding-0.6B} \cite{zhang2025qwen3embedding}: a small multilingual embedding model.
@@ -251,61 +299,73 @@ We evaluate the following models:
     \item \textbf{BGE-M3} \cite{chen2024bgem3}: a larger multilingual embedding model.
     \item \textbf{Qwen3-Embedding-4B} \cite{zhang2025qwen3embedding}: a larger Qwen embedding model used to compare model size.
 \end{itemize}
+\begin{table}[t]
+    \centering
+    \caption{Overall retrieval performance on positive queries.}
+    \label{tab:retrieval_overall}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model} & \textbf{Hit@1} & \textbf{Hit@5}
+        & \textbf{Hit@10} & \textbf{MRR@10} & \textbf{NDCG@10} \\
+        \midrule
+        nemotron-embed-1b-v2
+        & \textbf{0.9182} & \textbf{0.9895} & \textbf{0.9959}
+        & \textbf{0.9515} & \textbf{0.9628} \\
+        qwen3-embedding-4b
+        & 0.8945 & 0.9812 & 0.9915 & 0.9343 & 0.9487 \\
+        qwen3-embedding-0.6b
+        & 0.8930 & 0.9821 & 0.9916 & 0.9330 & 0.9478 \\
+        harrier-0.6b
+        & 0.8751 & 0.9784 & 0.9872 & 0.9206 & 0.9373 \\
+        bge-m3
+        & 0.8232 & 0.9553 & 0.9711 & 0.8806 & 0.9032 \\
+        bge-small
+        & 0.7366 & 0.9044 & 0.9353 & 0.8093 & 0.8403 \\
+        patembed-base
+        & 0.5111 & 0.7247 & 0.7859 & 0.6026 & 0.6470 \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+In the Table~\ref{tab:retrieval_overall}, we can see that Llama-Nemotron-Embed-1B-v2 (Nemotron) has the best Hit@1, ahead of the larger Qwen3-Embedding-4B. PatEmbed-base has the lowest Hit@1, even though it was trained specifically on patents.
 
-We can observe the results in Table \ref{tab:retrieval_overall}, \ref{tab:retrieval_by_type}, \ref{tab:retrieval_negative} \textbf{TODO: Add small analysis}
+We also see that five of the seven models find the correct patent in the top 10 for more than 97\% of positive queries.
 
-\textbf{TODO:} Add references for each embedding model.
+When we look at Hit@1 by query type (Table~\ref{tab:retrieval_by_type}), Nemotron comes first for factoid and feature queries. Qwen3-Embedding-4B does slightly better on proposals, which are our longest queries on average.
+
+For negative queries, we were interested in how high the similarity score could be when there was no matching patent (Table~\ref{tab:retrieval_negative}). With Nemotron, the highest score was 0.5775 for related queries and 0.3945 for unrelated queries. Both are below the 0.6 threshold we use for primary documents in Section~\ref{sec:prompting-strategies}.
+
 \subsubsection{Retrieval Pipeline Benchmark}
 
-We then compare several retrieval pipelines built from the strongest embedding models and tries reranking a fusion strategy. The pipelines are evaluated using the same metrics as the embedding models.
+We then compared six retrieval pipelines to see how reranking and fusion affect accuracy and retrieval time.
+
 \begin{itemize}
-    \item \textbf{Nemotron}: the best model from the first benchmark \cite{nvidia2025nemotronembed}).
-    \item \textbf{Nemotron 3.5}: the newly released version of Nemotron \cite{babakhin2026nemotron35}.
-    \item \textbf{Qwen06B + ColBERT}: Qwen3-Embedding-0.6B retrieval followed by ColBERT reranking \cite{khattab2020colbert, santhanam2022colbertv2}, testing whether a smaller model can be improved by a reranker.
-    \item \textbf{Nemotron + ColBERT}: Nemotron retrieval followed by ColBERT reranking \cite{khattab2020colbert, santhanam2022colbertv2}.
-    \item \textbf{Nemotron 3.5 + NVIDIA Reranker}: Nemotron 3.5 retrieval followed by the NVIDIA Nemotron reranker from the same work \cite{babakhin2026nemotron35}.
-    \item \textbf{Fusion}: Reciprocal Rank Fusion (\textbf{RRF}) \cite{cormack2009rrf} combining the Nemotron and Qwen retrieval results, as Qwen showed complementary strengths on certain query types.
+    \item \textbf{Nemotron} uses Llama-Nemotron-Embed-1B-v2 alone \cite{nvidia2025nemotronembed}.
+    \item \textbf{Nemotron 3.5} uses Nemotron 3.5 Embed alone \cite{babakhin2026nemotron35}.
+    \item \textbf{Qwen + ColBERT} reranks the results of Qwen3-Embedding-0.6B with ColBERTv2 \cite{khattab2020colbert, santhanam2022colbertv2}.
+    \item \textbf{Nemotron + ColBERT} applies the same reranker to Nemotron's results.
+    \item \textbf{Nemotron 3.5 + NVIDIA Reranker} pairs Nemotron 3.5 Embed with Nemotron 3.5 Rerank \cite{babakhin2026nemotron35}.
+    \item \textbf{Fusion} combines the rankings from Nemotron and Qwen3-Embedding-0.6B using Reciprocal Rank Fusion (RRF) \cite{cormack2009rrf}.
 \end{itemize}
 
-For reranking pipelines, the embedding model first retrieves the top 50 candidates, which are then reranked to obtain the final top 10 results.
+% TODO: Consider adding a diagram comparing the two rerankers.
+For reranking, we first retrieve 50 patents and then keep the top 10. In all three cases, the correct patent is already in the top 50 for more than 99.8\% of positive queries. We wanted to see if reranking could bring it closer to the top.
 
-We can see the results in the \ref{tab:pipeline_comparison}, \ref{tab:pipeline_comparison_by_type}
-\textbf{TODO add diagram maybe and more blabla reranker cross encoder difference between colbert and nemotron reranker}
+Nemotron 3.5 with the NVIDIA reranker gives the best retrieval accuracy (Table~\ref{tab:pipeline_comparison}). Adding the reranker improves Hit@1 from 91.94\% to 94.35\%, but the average retrieval time goes from 36 to 715~ms per query.
 
+With ColBERT, Hit@1 drops for both models, especially on proposals (Table~\ref{tab:pipeline_comparison_by_type}). On 30 difficult proposals, increasing the query limit from 32 to 64 tokens improved most rankings but nearly tripled the reranking time.
+
+We also tried combining Nemotron and Qwen3-Embedding-0.6B because Qwen had a slightly higher Hit@10 on feature queries. Overall, we gain very little in Hit@10 and lose about one percentage point in Hit@1 compared with Nemotron alone.
+
+Since we retrieve five patents in our RAG pipeline, we also looked at Hit@5. Nemotron alone already reaches 98.99\%, close to the 99.67\% we get with Nemotron 3.5 and the NVIDIA reranker. The main difference is the retrieval time, with about 26~ms per query for Nemotron alone compared with 715~ms for the reranking pipeline.
 \subsection{Generation Benchmark}
 
-We found that the best retriever in terms of the trade-off between accuracy and inference time is Llama-Nemotron-Embed-1B-v2. We therefore use this retriever for the final RAG pipeline and compare the three Qwen3 models with the three prompting strategies.
+We use Llama-Nemotron-Embed-1B-v2 as the retriever for all generation experiments because it gave us the best trade-off between retrieval accuracy and inference time. We evaluate each of the three Qwen3 models on the same 400 queries using the three prompting strategies described in Section~\ref{sec:prompting-strategies}.
 
-As mentioned in Section 4.3, we tested the following prompting strategies:
+We use FAISS\cite{douze2026faiss}, a library for efficient vector search, to retrieve the five closest patents. Our FAISS index returns squared $L_2$ distances. Since we normalize both query and patent embeddings to unit length, we can convert each squared distance $D$ to cosine similarity using $s = 1 - D/2$. This lets us apply the thresholds on the same scale as the scores in the retrieval benchmarks.
 
-\begin{itemize}
-    \item \textbf{Basic}: the model is instructed to answer using only 
-    the retrieved patent documents and to cite the IDs of the patents 
-    used in its answer.
-
-    \item \textbf{Advanced}: the model first assesses the relevance of 
-    the retrieved patents to the query. If relevant, it uses them to 
-    generate an answer and cites their IDs. Otherwise, it indicates 
-    that the retrieved patent data is not useful before answering.
-
-    \item \textbf{Threshold}: the retrieved patents are divided into 
-    three categories based on their similarity score $s$:
-    \begin{itemize}
-        \item \textit{High}: ($s > 0.6$): primary documents;
-        \item \textit{Medium}: ($0.3 < s \leq 0.6$): secondary documents;
-        \item \textit{Low}: ($s \leq 0.3$): documents excluded from the 
-        context.
-    \end{itemize}
-    Only primary and secondary documents are provided to the model. 
-    When both categories are available, the model is instructed to 
-    give more weight to the primary documents. If no documents remain 
-    after filtering, the model answers without patent context.
-\end{itemize}
-
-For each strategy, we evaluate Qwen3-1.7B, Qwen3-8B, and Qwen3-14B on the same 400-query evaluation subset.
-
-In the table \ref{tab:generation-results}, we can obeserve that 
-
+Table~\ref{tab:generation-results} shows the results for all nine combinations of model and prompting strategy. 
 \begin{table*}[t]
     \centering
     \caption{Generation results for the three Qwen3 models and the three 
@@ -377,10 +437,63 @@ In the table \ref{tab:generation-results}, we can obeserve that
     \end{tabular}
     }
 \end{table*}
+We can see that patent accuracy is high for all configurations. This may be partly because our retriever already finds the correct patent for almost all positive queries.
+
+We were surprised that even with the Basic prompt, Qwen3-1.7B could often recognize when none of the patents matched the query. With the Advanced prompt, this small model had the highest clean rejection rate. However, it also had the lowest Answer Relevancy. It usually cited the correct patent, but its answers did not always address the user's question.
+
+With the Threshold strategy, all three models obtained their highest Faithfulness scores. One possible explanation is that asking the models to give more weight to the primary documents helped them focus on the most relevant patents.
+
+On negative queries, the two smaller models gave fewer clean rejections with Threshold than with Advanced. We noticed that when only patents with medium similarity remained, these models sometimes recognised that none matched but still tried to link them to the user's idea. This happened less often with Qwen3-14B-AWQ.
+
+Although Qwen3-14B-AWQ made fewer false matches with the Basic prompt, we chose it with the Threshold strategy because it combined the highest Faithfulness score with a high clean rejection rate.
 
 \section{Conclusions and Future Directions}
 
-\textbf{TODO:}
+In this project, we studied Retrieval-Augmented Generation (RAG) for
+patent search in the watchmaking domain. We conducted an empirical study
+of the main components of a RAG pipeline: the embedding model, the
+retrieval strategy, the prompting strategy, and the size of the
+generative model. Our main contribution is a working prototype built
+entirely from open-weight models and run on limited GPU resources,
+showing what can be achieved at low cost with models that could be
+deployed locally. Only the evaluation relied on an external judge model.
+
+For retrieval, Llama-Nemotron-Embed-1B-v2 alone placed the correct patent
+in the top five for 98.99\% of positive queries, in about 26~ms per
+query. Reranking with Nemotron 3.5 raised this to 99.67\%, but the
+retrieval time went up to about 715~ms per query. For our application,
+a single strong embedding model therefore gave the best trade-off.
+
+For generation, we compared three prompting strategies, including a
+simple context filter based on cosine-similarity thresholds. Even the
+smallest model, Qwen3-1.7B, identified the correct patent in most cases
+when it was retrieved. However, the smaller models tended more often to
+adapt unrelated patents to the user's idea, and their answers were not
+always relevant to the query. We selected Qwen3-14B-AWQ with the
+Threshold strategy because it combined the highest Faithfulness score
+with a high clean rejection rate.
+
+Our study also has limitations. Our evaluation queries were generated by
+language models rather than written by domain experts, and the high
+Hit@10 values suggest that our collection may be relatively easy for
+modern embedding models. In addition, the RAGAS evaluation was performed
+on a subset of 400 queries.
+
+Several directions could extend this work. First, collecting real
+queries and reference answers from watchmaking and intellectual-property
+professionals would provide a more realistic evaluation and would allow
+human feedback to be included in the loop. Second, we only used patent
+titles and descriptions, whereas patents often depend on precise
+technical drawings. Multimodal retrieval approaches, such as
+visual document retrieval with ColPali \cite{faysse2025colpali} or
+multimodal RAG frameworks such as RAG-Anything
+\cite{guo2025raganything}, could take these drawings into account.
+Finally, using full patent documents would substantially increase the
+length of the context given to the model. Since language models do not
+always use information placed in the middle of long contexts reliably
+\cite{liu2024lost}, strategies for selecting and ordering the most
+important passages would be another promising direction.
+
 
 \section{Use of LLMs During This Work}
 
@@ -425,39 +538,6 @@ Similarly, the team remains responsible for understanding and validating the gen
 \section{Additional Retrieval Results}
 \label{appendix:retrieval_results}
 
-% ==================================================
-% Embedding models: overall performance
-% ==================================================
-
-\begin{table}[htbp!]
-    \centering
-    \caption{Overall retrieval performance on positive queries.}
-    \label{tab:retrieval_overall}
-    \resizebox{\textwidth}{!}{
-    \begin{tabular}{lccccc}
-        \toprule
-        \textbf{Model} & \textbf{Hit@1} & \textbf{Hit@5}
-        & \textbf{Hit@10} & \textbf{MRR@10} & \textbf{NDCG@10} \\
-        \midrule
-        nemotron-embed-1b-v2
-        & \textbf{0.9182} & \textbf{0.9895} & \textbf{0.9959}
-        & \textbf{0.9515} & \textbf{0.9628} \\
-        qwen3-embedding-4b
-        & 0.8945 & 0.9812 & 0.9915 & 0.9343 & 0.9487 \\
-        qwen3-embedding-0.6b
-        & 0.8930 & 0.9821 & 0.9916 & 0.9330 & 0.9478 \\
-        harrier-0.6b
-        & 0.8751 & 0.9784 & 0.9872 & 0.9206 & 0.9373 \\
-        bge-m3
-        & 0.8232 & 0.9553 & 0.9711 & 0.8806 & 0.9032 \\
-        bge-small
-        & 0.7366 & 0.9044 & 0.9353 & 0.8093 & 0.8403 \\
-        patembed-base
-        & 0.5111 & 0.7247 & 0.7859 & 0.6026 & 0.6470 \\
-        \bottomrule
-    \end{tabular}
-    }
-\end{table}
 
 % ==================================================
 % Embedding models: performance by query type

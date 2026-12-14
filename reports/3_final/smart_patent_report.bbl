@@ -1,4 +1,4 @@
-\begin{thebibliography}{15}
+\begin{thebibliography}{31}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -39,17 +39,82 @@ Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
 \newblock In \emph{Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval}, pages 758--759. ACM, 2009.
 \newblock \doi{10.1145/1571941.1572114}.
 
+\bibitem[Douze et~al.(2026)Douze, Guzhva, Deng, Johnson, Szilvasy, Mazar{\'e}, Lomeli, Hosseini, and J{\'e}gou]{douze2026faiss}
+Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvasy, Pierre-Emmanuel Mazar{\'e}, Maria Lomeli, Lucas Hosseini, and Herv{\'e} J{\'e}gou.
+\newblock The {Faiss} library.
+\newblock \emph{IEEE Transactions on Big Data}, 12\penalty0 (2):\penalty0 346--361, 2026.
+\newblock \doi{10.1109/TBDATA.2025.3618474}.
+
 \bibitem[Es et~al.(2024)Es, James, Espinosa-Anke, and Schockaert]{es2024ragas}
 Shahul Es, Jithin James, Luis Espinosa-Anke, and Steven Schockaert.
 \newblock {RAGAs}: Automated evaluation of retrieval augmented generation.
 \newblock In \emph{Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations}, pages 150--158. Association for Computational Linguistics, 2024.
 \newblock URL \url{https://aclanthology.org/2024.eacl-demo.16/}.
 
+\bibitem[Faysse et~al.(2025)Faysse, Sibille, Wu, Omrani, Viaud, Hudelot, and Colombo]{faysse2025colpali}
+Manuel Faysse, Hugues Sibille, Tony Wu, Bilel Omrani, Gautier Viaud, C{\'e}line Hudelot, and Pierre Colombo.
+\newblock {ColPali}: Efficient document retrieval with vision language models.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+
+\bibitem[Gerganov(2023)]{gerganov2023llamacpp}
+Georgi Gerganov.
+\newblock {llama.cpp}: {LLM} inference in {C/C++}.
+\newblock GitHub Repository, 2023.
+\newblock URL \url{https://github.com/ggml-org/llama.cpp}.
+
+\bibitem[{Google DeepMind}(2026{\natexlab{a}})]{deepmind2026geminihydrogen}
+{Google DeepMind}.
+\newblock {Gemini 4 Hydrogen} model card.
+\newblock Model Card, November 2026{\natexlab{a}}.
+\newblock URL \url{https://deepmind.google/models/model-cards/gemini-4-hydrogen/}.
+
+\bibitem[{Google DeepMind}(2026{\natexlab{b}})]{deepmind2026geminineon}
+{Google DeepMind}.
+\newblock {Gemini 4 Neon} model card.
+\newblock Model Card, November 2026{\natexlab{b}}.
+\newblock URL \url{https://deepmind.google/models/model-cards/gemini-4-neon/}.
+
+\bibitem[Guo et~al.(2025)Guo, Ren, Xu, Zhang, and Huang]{guo2025raganything}
+Zirui Guo, Xubin Ren, Lingrui Xu, Jiahao Zhang, and Chao Huang.
+\newblock {RAG-Anything}: All-in-one {RAG} framework.
+\newblock \emph{arXiv preprint arXiv:2510.12323}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.12323}.
+
+\bibitem[J{\"a}rvelin and Kek{\"a}l{\"a}inen(2002)]{jarvelin2002ndcg}
+Kalervo J{\"a}rvelin and Jaana Kek{\"a}l{\"a}inen.
+\newblock Cumulated gain-based evaluation of {IR} techniques.
+\newblock \emph{ACM Transactions on Information Systems}, 20\penalty0 (4):\penalty0 422--446, 2002.
+\newblock \doi{10.1145/582415.582418}.
+
 \bibitem[Khattab and Zaharia(2020)]{khattab2020colbert}
 Omar Khattab and Matei Zaharia.
 \newblock {ColBERT}: Efficient and effective passage search via contextualized late interaction over {BERT}.
 \newblock In \emph{Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval}, pages 39--48. ACM, 2020.
 \newblock \doi{10.1145/3397271.3401075}.
+
+\bibitem[Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica]{kwon2023vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu, Joseph Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock Efficient memory management for large language model serving with {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems Principles (SOSP '23)}, pages 611--626. ACM, 2023.
+\newblock \doi{10.1145/3600006.3613165}.
+
+\bibitem[Lin et~al.(2024)Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan, and Han]{lin2024awq}
+Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang, Guangxuan Xiao, Xingyu Dang, Chuang Gan, and Song Han.
+\newblock {AWQ}: Activation-aware weight quantization for on-device {LLM} compression and acceleration.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)}, volume~6, pages 87--100, 2024.
+\newblock URL \url{https://proceedings.mlsys.org/paper_files/paper/2024/hash/42a452cbafa9dd64e9ba4aa95cc1ef21-Abstract-Conference.html}.
+
+\bibitem[Liu et~al.(2024)Liu, Lin, Hewitt, Paranjape, Bevilacqua, Petroni, and Liang]{liu2024lost}
+Nelson~F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang.
+\newblock Lost in the middle: How language models use long contexts.
+\newblock \emph{Transactions of the Association for Computational Linguistics}, 12:\penalty0 157--173, 2024.
+\newblock \doi{10.1162/tacl_a_00638}.
+
+\bibitem[Manning et~al.(2008)Manning, Raghavan, and Sch{\"u}tze]{manning2008ir}
+Christopher~D. Manning, Prabhakar Raghavan, and Hinrich Sch{\"u}tze.
+\newblock \emph{Introduction to Information Retrieval}.
+\newblock Cambridge University Press, Cambridge, UK, 2008.
+\newblock ISBN 978-0-521-86571-5.
 
 \bibitem[{Microsoft}(2026)]{microsoft2026harrier}
 {Microsoft}.
@@ -69,17 +134,47 @@ Gabriel de Souza~P. Moreira, Radek Osmulski, Mengyao Xu, Ronay Ak, Benedikt Schi
 \newblock Hugging Face Model Card, 2025.
 \newblock URL \url{https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2}.
 
+\bibitem[{OpenAI}(2026)]{openai2026gpt62}
+{OpenAI}.
+\newblock {GPT-6.2} in {ChatGPT} system card.
+\newblock System Card, November 2026.
+\newblock URL \url{https://deploymentsafety.openai.com/gpt-6-2-chatgpt}.
+
+\bibitem[{Qwen Team}(2026)]{qwen2026qwen4}
+{Qwen Team}.
+\newblock {Qwen4-35B-A3B}.
+\newblock Hugging Face Model Card, December 2026.
+\newblock URL \url{https://huggingface.co/Qwen/Qwen4-35B-A3B}.
+
+\bibitem[Roucher(2024)]{roucher2024rageval}
+Aymeric Roucher.
+\newblock {RAG} evaluation.
+\newblock Hugging Face Open-Source AI Cookbook, 2024.
+\newblock URL \url{https://huggingface.co/learn/cookbook/rag_evaluation}.
+
 \bibitem[Santhanam et~al.(2022)Santhanam, Khattab, Saad-Falcon, Potts, and Zaharia]{santhanam2022colbertv2}
 Keshav Santhanam, Omar Khattab, Jon Saad-Falcon, Christopher Potts, and Matei Zaharia.
 \newblock {ColBERTv2}: Effective and efficient retrieval via lightweight late interaction.
 \newblock In \emph{Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}, pages 3715--3734. Association for Computational Linguistics, 2022.
 \newblock \doi{10.18653/v1/2022.naacl-main.272}.
 
+\bibitem[Voorhees(1999)]{voorhees1999trec8}
+Ellen~M. Voorhees.
+\newblock The {TREC-8} question answering track report.
+\newblock In \emph{Proceedings of the Eighth Text REtrieval Conference (TREC-8)}, pages 77--82, 1999.
+\newblock URL \url{https://trec.nist.gov/pubs/trec8/t8_proceedings.html}.
+
 \bibitem[Xiao et~al.(2024)Xiao, Liu, Zhang, Muennighoff, Lian, and Nie]{xiao2024cpack}
 Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian, and Jian-Yun Nie.
 \newblock {C-Pack}: Packed resources for general chinese embeddings.
 \newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}. ACM, 2024.
 \newblock \doi{10.1145/3626772.3657878}.
+
+\bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, et~al.]{yang2025qwen3}
+An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, et~al.
+\newblock {Qwen3} technical report.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.09388}.
 
 \bibitem[Zhang et~al.(2026)Zhang, Lei, Yang, Liu, Wang, Weng, Amaratunga, Lin, and Wang]{zhang2026rag}
 J.~Zhang, S.~Lei, Z.~Yang, B.~Liu, Z.~Wang, X.~Weng, G.~Amaratunga, Y.~Lin, and H.~Wang.
