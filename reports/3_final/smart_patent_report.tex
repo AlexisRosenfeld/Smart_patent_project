@@ -53,7 +53,7 @@ This course project investigates different Retrieval Augmented Generation (RAG) 
 
 We develop an evaluation pipeline to compare several embedding models and retrieval strategies using synthetic patent queries, while considering both retrieval accuracy and inference time. Based on these experiments, we select an efficient retrieval configuration for the final RAG system.
 
-We then compare Qwen3 models of different sizes and three prompting strategies, including a similarity-aware approach based on the retriever score. The final systems are evaluated using patent identification accuracy, rejection of negative queries, inference time, and RAGAS metrics.
+We then compare Qwen3 models of different sizes and three prompting strategies, including a similarity-aware approach based on the retriever score. The final systems are evaluated using patent identification accuracy, rejection of negative queries, and RAGAS metrics.
 \end{abstract}
 
 
@@ -73,7 +73,7 @@ This applied project therefore aims to investigate whether a domain-specific RAG
 
 A user might ask how a watch can wind itself as they move their wrist. In our dataset, patent EP-3555707-A1 describes this mechanism using terms such as ``oscillating mass'' and ``automatic winding gear train''. In their whitepaper on patent searches, \citet{ipi2026} explain that semantic search can recognise synonyms, although unusual technical terms can still make relevant patents difficult to find.
 
-\citet{zhang2026rag} propose Self-Knowledge RAG to identify which of several candidate patents is most similar to a given patent. An LLM extracts technical terms from the patent abstract and adds them to the search query. It also builds an ontology, a hierarchy of technical concepts based on the International Patent Classification. The model uses this hierarchy and the retrieved information to compare the candidates.
+\citet{zhang2026rag} propose Self-Knowledge RAG to identify which of several candidate patents is most similar to a given patent. An LLM extracts technical terms from the patent abstract and adds them to the search query. It also builds an ontology, a hierarchy of technical concepts based on the International Patent Classification. The model then uses this hierarchy and the retrieved information to compare the candidates. However, this approach focuses on patents across different fields.
 
 In our project, we start from a user's question or invention proposal. To help watchmakers in the Neuchâtel region find related inventions, we compare the query embedding directly with embeddings of patent titles and descriptions from a small collection of European watchmaking patents.
 
@@ -126,6 +126,8 @@ manipulate. We argue that innovation is partly trend-based,
 meaning that watchmakers are more focused on recent
 developments rather than older, well-known technologies.
 
+For retrieval, we removed suffixes such as A1 and B1 from the publication numbers and kept the longest text for each patent ID. This left us with 2,923 distinct patent IDs from the 3,062 publications.
+
 We are also aware that real patent documents are more complex than simple text descriptions and may contain PDFs, figures, tables, and other information. For practical and computational reasons, we limited ourselves to the textual information available in our dataset. This could be investigated further in future work, for example using multimodal RAG approaches such as RAG-Anything \cite{guo2025raganything}.
 
 \section{The Proposed Application: Model Architecture and Adaptation}
@@ -139,6 +141,8 @@ RAG is a natural architecture for this task because the knowledge is stored exte
 A classical RAG system consists of a document database and an embedding model. The embedding model transforms the documents into vectors in a latent space. When the user submits a query, the query is also transformed into an embedding. A similarity measure is then used to compare the query embedding with the patent embeddings and retrieve the top-$k$ most similar patents.
 
 The original user query and the retrieved patent information are then provided to the generative language model through the prompt.
+
+The middle and lower part of the Figure~\ref{fig:rag-pipeline} illustrates our RAG pipeline.
 
 \begin{figure*}[!t]
   \centering
@@ -164,7 +168,7 @@ For each patent, we consider several types of evaluation queries:
 
     \begin{itemize}
         \item \textit{Factoid}: simple factual questions whose answer can be found in the patent.
-        \item \textit{Proposal}: natural-language descriptions of an invention or idea corresponding to a patent.
+        \item \textit{Proposal}: natural language descriptions of an invention or idea corresponding to a patent.
         \item \textit{Features}: concise descriptions of characteristic technical features of a patent.
     \end{itemize}
 
@@ -191,6 +195,8 @@ We created the evaluation datasets using several approaches:
    \item \textbf{Qwen3-14B-AWQ + Qwen3-32B-AWQ + GPT-6.2}: inspired by the critic-based filtering approach in the Hugging Face RAG evaluation cookbook \cite{roucher2024rageval}, this approach introduces an additional filtering step. Qwen3-14B-AWQ \cite{yang2025qwen3, lin2024awq} first generates a large number of positive queries. Qwen3-32B-AWQ then acts as a critic and scores these queries according to Groundedness, Relevance, and Standalone quality. Only the best queries are retained. Finally, GPT-6.2 \cite{openai2026gpt62} is used to generate the negative queries.
 
 \end{enumerate}
+The upper part of the Figure. \ref{fig:rag-pipeline} illustrates the generation of the evaluation set.
+
 \subsection{Retrieval Strategies}
 
 Retrieval is a critical component of our application. If the relevant patent is not retrieved, the generation model cannot correctly use it as context. We therefore evaluate several embedding models and retrieval strategies before selecting the retriever used in the final RAG pipeline.
@@ -209,28 +215,6 @@ For reranking, the embedding model first retrieves a larger set of candidate pat
 
 We compare whether larger embedding models systematically perform better, whether reranking improves the initial retrieval, and whether combining complementary embedding models provides an advantage over using a single model.
 
-For this we will use the metrics 
-\begin{itemize}
-    \item \textbf{Hit@k}: whether the expected patent is present in the top-$k$ retrieved patents for $k$ in $\{1, 5, 10\}$;
-    \item \textbf{MRR@10}: the mean reciprocal rank of the expected patent;
-    \item \textbf{NDCG@10}: the normalized discounted cumulative gain of the expected patent.
-    \item \textbf{Inference time}: the time required to retrieve the top-$k$ patents for a given query.
-\end{itemize}
-\subsection{Prompting Strategies}
-\label{sec:prompting-strategies}
-
-The retriever returns five patents for every query, even when none of them is relevant. We compare three ways of handling these results.
-
-\begin{enumerate}
-    \item The \textbf{Basic} prompt asks the model to answer using only the five retrieved patents and to cite the IDs of the patents it uses.
-
-    \item The \textbf{Advanced} prompt gives the model the same five patents and asks it to judge their relevance. If they are useful, the model lists their IDs before answering. Otherwise, it first states that the patent data is not useful and then answers the query without relying on it.
-
-    \item With the \textbf{Threshold} strategy, we filter the patents by their cosine similarity $s$ to the query before building the prompt. We keep patents with high similarity ($s > 0.6$) as primary documents and those with medium similarity ($0.3 < s \leq 0.6$) as secondary documents. We exclude patents with low similarity ($s \leq 0.3$).
-
-    When both groups remain, we ask the model to give more weight to the primary documents. If only one group remains, we use the Basic prompt with those patents. If no patents remain, the model answers without patent context.
-\end{enumerate}
-
 \subsection{Generation Models}
 
 The retrieval system only determines which patents are provided as context. The quality of the final generated answer also depends on the generative model.
@@ -244,7 +228,20 @@ To study the effect of model size while keeping the model family fixed, we compa
 \end{itemize}
 
 The same retrieval system and prompting strategies are used for each model. This allows us to study the trade-off between generation quality and inference cost while changing mainly the size of the generative model.
+\subsection{Prompting Strategies}
+\label{sec:prompting-strategies}
 
+In the generation part, our choice for the retriever was to return the top five patents for every query, even when none of them is relevant. We compare three ways of handling these results.
+
+\begin{enumerate}
+    \item The \textbf{Basic} prompt asks the model to answer using only the five retrieved patents and to cite the IDs of the patents it uses.
+
+    \item The \textbf{Advanced} prompt gives the model the same five patents and asks it to judge their relevance. If they are useful, the model lists their IDs before answering. Otherwise, it first states that the patent data is not useful and then answers the query without relying on it.
+
+    \item With the \textbf{Threshold} strategy, we filter the patents by their cosine similarity $s$ to the query before building the prompt. We keep patents with high similarity ($s > 0.6$) as primary documents and those with medium similarity ($0.3 < s \leq 0.6$) as secondary documents. We exclude patents with low similarity ($s \leq 0.3$).
+
+    When both groups remain, we ask the model to give more weight to the primary documents. If only one group remains, we use the Basic prompt with those patents. If no patents remain, the model answers without patent context.
+\end{enumerate}
 
 \subsection{Generation Quality Evaluation}
 
@@ -354,7 +351,7 @@ For reranking, we first retrieve 50 patents and then keep the top 10. In all thr
 
 Nemotron 3.5 with the NVIDIA reranker gives the best retrieval accuracy (Table~\ref{tab:pipeline_comparison}). Adding the reranker improves Hit@1 from 91.94\% to 94.35\%, but the average retrieval time goes from 36 to 715~ms per query.
 
-With ColBERT, Hit@1 drops for both models, especially on proposals (Table~\ref{tab:pipeline_comparison_by_type}). On 30 difficult proposals, increasing the query limit from 32 to 64 tokens improved most rankings but nearly tripled the reranking time.
+With ColBERT, Hit@1 dropped for both models, especially on proposals (Table~\ref{tab:pipeline_comparison_by_type}). This may be partly due to ColBERT's default query limit of 32 tokens. We briefly tested increasing this limit to 64 tokens on 30 difficult proposal queries. The results improved, but the additional inference time was too high for our application.
 
 We also tried combining Nemotron and Qwen3-Embedding-0.6B because Qwen had a slightly higher Hit@10 on feature queries. Overall, we gain very little in Hit@10 and lose about one percentage point in Hit@1 compared with Nemotron alone.
 
@@ -489,7 +486,9 @@ always use information placed in the middle of long contexts reliably
 \cite{liu2024lost}, strategies for selecting and ordering the most
 important passages would be another promising direction.
 
+\section{Code Repository}
 
+The code and datasets for all experiments are available at \url{ https://github.com/AlexisRosenfeld/Smart_patent_project}.
 \section{Use of LLMs During This Work}
 
 Throughout this project, Large Language Models (LLMs) were used both as components of the experimental methodology and as supporting development tools.
