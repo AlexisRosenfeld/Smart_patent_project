@@ -74,7 +74,6 @@ The full breakdowns (clean rejection, overreach, false match, and accuracy per q
 ├── articles/                  Reference papers (patent retrieval, PatentGPT, Self-Knowledge RAG, EPO OPS docs, …)
 ├── datasets/
 │   ├── patent.json            The patent corpus: id, title, description, categories, publication_date
-│   ├── description.md         Notes on the data (patent kind codes A1/A2/A3, duplicate patents, ID matching rules)
 │   ├── dump/                  Raw LLM outputs used to build the eval sets, one folder per generation method
 │   ├── retriever_eval/
 │   │   ├── dump/              One eval set per generation method (CSV + JSONL)
@@ -91,7 +90,6 @@ The full breakdowns (clean rejection, overreach, false match, and accuracy per q
 │   │   └── retrieve_benchmark/
 │   │       ├── 1_embedding_model_benchmark.ipynb
 │   │       └── 2_retrieval_pipeline_benchmark.ipynb
-│   │       
 │   ├── pyproject.toml, uv.lock, requirements.txt, .python-version   Local Python environment
 │   └── README.md              uv setup instructions
 └── reports/
